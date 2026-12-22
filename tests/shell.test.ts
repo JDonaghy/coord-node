@@ -15,7 +15,7 @@ test("loading state before the board arrives", () => {
 test("a failed first load shows the typed error in the status bar", () => {
   const { h, coord } = boot({ board: null });
   coord.store.dispatch({ type: "board/failed", message: "HTTP 500", at: 0 });
-  h.assertText("board: HTTP 500", "(no board data)");
+  h.assertText("board unreachable: HTTP 500", "(no board data)");
 });
 
 test("activity-bar click switches the main view to the pipeline table", () => {
