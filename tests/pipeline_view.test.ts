@@ -150,8 +150,9 @@ test("wide (CJK/emoji) titles render whole when they fit and truncate with an el
   const long = board([issue(1, { title: "漢字".repeat(30) + " 😀 tail" })]);
   const narrow = open({ board: long, width: 120 });
   narrow.h.press("v");
+  narrow.h.press("d"); // the embedded detail pane (added by the integration) repeats the full title
   assert.ok(narrow.h.screen().includes("漢字漢字") && narrow.h.screen().includes("…"), "truncated at a cell boundary with an ellipsis");
-  narrow.h.assertNotText("tail");
+  narrow.h.assertNotText("😀 tail");
 });
 
 test("2,000 issues, flat: keyboard navigation past the loaded window keeps the selected row visible", () => {

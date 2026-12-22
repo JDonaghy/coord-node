@@ -169,7 +169,8 @@ test("closing the last tab restores the zero-tab baseline and removes the hints"
 });
 
 test("the status bar shows the tab hints verbatim while a tab is open", async () => {
-  const { h } = await bootWs();
+  // Wide enough for the status bar's left segments (queue/fleet badges, from the live slice) plus the hint.
+  const { h } = await bootWs({ width: 160 });
   h.assertNotText("click=preview");
   click(h, 101);
   h.assertText(TAB_HINT);
