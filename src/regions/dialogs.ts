@@ -48,6 +48,29 @@ export interface Dialogs {
   openContextMenu(target: ContextTarget, at: { x: number; y: number }): void;
 }
 
+/**
+ * Widgets that hand unclaimed keys back to the app wrapped as `{Tree: [id, {KeyPressed}]}`.
+ * Text-entry widgets (Form, Editor, Palette, ...) are deliberately absent: a letter typed
+ * there is text, never an app shortcut.
+ */
+const NON_TEXT_SCOPES = new Set(["Tree", "List", "DataTable", "TreeTable", "IconGrid", "TabBar", "TextDisplay", "StatusBar", "Sidebar", "CellGrid"]);
+
+/** A key the app may treat as a global shortcut: bare, or scoped by a non-text widget that did not use it. */
+function globalKey(obj: Record<string, unknown>): { name: string; mods: { ctrl?: boolean; alt?: boolean; cmd?: boolean } } | undefined {
+  const name = keyName(obj);
+  if (name === null) return undefined;
+  let payload: { modifiers?: { ctrl?: boolean; alt?: boolean; cmd?: boolean } } | undefined;
+  if ("KeyPressed" in obj) {
+    payload = obj.KeyPressed as typeof payload;
+  } else {
+    const scope = Object.keys(obj).find((k) => NON_TEXT_SCOPES.has(k));
+    const inner = scope === undefined ? undefined : (obj[scope] as [unknown, { KeyPressed?: typeof payload }] | undefined)?.[1];
+    payload = inner?.KeyPressed;
+    if (payload === undefined) return undefined;
+  }
+  return { name, mods: payload?.modifiers ?? {} };
+}
+
 const defaultTtl = (s: ToastSeverity): number => (s === "Warning" || s === "Error" ? 8000 : 4000);
 
 export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dialogs {
@@ -410,20 +433,21 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
       // `onContextMenu` callback it should call `openContextMenu` itself.
       const [treeId, te] = obj.Tree as [string, { ContextMenuRequested?: { path: number[]; position: { x: number; y: number } } }];
       const req = te.ContextMenuRequested;
-      if (treeId !== "sidebar:board-tree" || req === undefined || req.path.length !== 2) return false;
-      const [r, i] = req.path as [number, number];
-      const groups = issuesByRepo(store.getState().board.data?.issues ?? []);
-      const group = groups[r];
-      const issue = group?.[1][i];
-      if (group === undefined || issue === undefined) return false;
-      dialogs.openContextMenu({ kind: "board-row", repo: group[0], issue: issue.number }, req.position);
-      return true;
+      if (treeId === "sidebar:board-tree" && req !== undefined && req.path.length === 2) {
+        const [r, i] = req.path as [number, number];
+        const group = issuesByRepo(store.getState().board.data?.issues ?? [])[r];
+        const issue = group?.[1][i];
+        if (group === undefined || issue === undefined) return false;
+        dialogs.openContextMenu({ kind: "board-row", repo: group[0], issue: issue.number }, req.position);
+        return true;
+      }
+      // anything else (a scoped key, ...) falls through to the global-key handling below
     }
-    if ("KeyPressed" in obj) {
+    const key = globalKey(obj);
+    if (key !== undefined) {
       if (state().modals.length > 0) return false;
-      const name = keyName(event);
-      const mods = (obj.KeyPressed as { modifiers?: { ctrl?: boolean; alt?: boolean; cmd?: boolean } }).modifiers ?? {};
-      if (name === null || mods.ctrl === true || mods.alt === true || mods.cmd === true) return false;
+      const { name, mods } = key;
+      if (mods.ctrl === true || mods.alt === true || mods.cmd === true) return false;
       const pending = state().chord;
       if (pending !== undefined && name === "Escape") {
         store.dispatch({ type: "dialogs/chord", prefix: undefined });

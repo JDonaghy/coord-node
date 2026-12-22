@@ -126,7 +126,7 @@ export function parseQuietHours(buf: string): { ok: true; window: string; tz: st
   return { ok: true, window, tz: tz === "" ? undefined : tz };
 }
 
-export function reduceDialogs(s: DialogsState, e: { type: string }): DialogsState {
+export function reduceDialogs(s: DialogsState, e: DialogsEvent | { type: string }): DialogsState {
   const ev = e as DialogsEvent;
   switch (ev.type) {
     case "dialogs/toast":
