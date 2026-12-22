@@ -108,6 +108,7 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
         requiresFindings: requiresFindings ?? stage === "fix",
         findings: "",
         rerunReview: true,
+        focusField: "findings",
         error: undefined,
       });
     },
@@ -265,8 +266,9 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
   };
 
   /** Result of a dialog button (`MessageDialogResolved`), for confirm/info/handoff/quiet-hours. */
-  const resolveDialog = (id: string): void => {
-    dismissEngineOverlay();
+  const resolveDialog = (id: string, engineClosed = true): void => {
+    // A button press closes the native dialog itself; Enter in a field (engineClosed=false) does not.
+    if (engineClosed) dismissEngineOverlay();
     const top = topModal(state());
     if (top === undefined) return;
     switch (top.kind) {
@@ -329,16 +331,19 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
     const top = topModal(state());
     if (top === undefined) return false;
     const changed = ev.TextInputChanged ?? ev.ToggleChanged;
+    const focused = (ev.FocusChanged as { id?: string } | undefined)?.id;
     if (top.kind === "quiet-hours" && formId === IDS.quietForm) {
       if (ev.TextInputChanged !== undefined) {
         store.dispatch({ type: "dialogs/patch", kind: "quiet-hours", patch: { buf: String(ev.TextInputChanged.value ?? ""), error: undefined } });
       } else if (ev.TextInputCommitted !== undefined) {
-        resolveDialog(IDS.confirm); // Enter in the field submits, like coord-tui
+        resolveDialog(IDS.confirm, false); // Enter in the field submits, like coord-tui
       }
       return true;
     }
     if (top.kind === "handoff" && formId === IDS.handoffForm) {
-      if (changed?.id === IDS.handoffFindings) {
+      if (focused === IDS.handoffFindings || focused === IDS.handoffRerun) {
+        store.dispatch({ type: "dialogs/patch", kind: "handoff", patch: { focusField: focused === IDS.handoffRerun ? "rerun" : "findings" } });
+      } else if (changed?.id === IDS.handoffFindings) {
         store.dispatch({ type: "dialogs/patch", kind: "handoff", patch: { findings: String(changed.value ?? ""), error: undefined } });
       } else if (changed?.id === IDS.handoffRerun) {
         store.dispatch({ type: "dialogs/patch", kind: "handoff", patch: { rerunReview: changed.value === true } });
@@ -375,7 +380,7 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
       const top = topModal(state());
       if (id !== IDS.palette || top?.kind !== "palette") return false; // e.g. the context menu's stray "qui-context-menu" Closed (gap DLG-6)
       if (pe === "Closed") {
-        dismissEngineOverlay();
+        // The popover stays open after "Closed"; the sync dismisses it once the modal is popped.
         store.dispatch({ type: "dialogs/pop", kind: "palette" });
         return true;
       }
@@ -385,7 +390,6 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
       } else if (p.SelectionChanged !== undefined) {
         store.dispatch({ type: "dialogs/patch", kind: "palette", patch: { selected: p.SelectionChanged.idx ?? 0 } });
       } else if (p.ItemConfirmed !== undefined) {
-        dismissEngineOverlay();
         confirmPalette(top, p.ItemConfirmed.idx ?? -1);
       }
       return true;

@@ -59,6 +59,8 @@ export type Modal =
       findings: string;
       /** Also queue a re-review once the fix lands (a second, boolean field so the form has a real tab order). */
       rerunReview: boolean;
+      /** The form field that has keyboard focus (the Form is controlled: it only types into `focusedField`). */
+      focusField: "findings" | "rerun";
       error: string | undefined;
     }
   | { kind: "palette"; mode: "finder" | "commands"; query: string; selected: number }

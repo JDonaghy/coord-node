@@ -61,3 +61,11 @@ export async function settle(h: Harness): Promise<void> {
   for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r));
   h.step();
 }
+
+/** Clicks the dialog button labelled `label`: the lowest occurrence on screen (a title may repeat the word). */
+export function clickBottom(h: Harness, label: string): void {
+  const hits = h.locateAll(label);
+  const at = hits.reduce((a, b) => (b[1] > a[1] ? b : a), hits[0] ?? [0, -1]);
+  if (hits.length === 0) throw new Error(`"${label}" not on screen\n${h.screen()}`);
+  h.clickAt(at[0], at[1]);
+}
