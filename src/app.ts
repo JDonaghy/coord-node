@@ -8,7 +8,8 @@ import type { App } from "@quadraui/node/app";
 import { progress } from "@quadraui/node/app/runtime";
 import { MemoryStorage, MockCommandHost } from "./core/ports.ts";
 import type { CommandHost, Storage } from "./core/ports.ts";
-import { attachDialogs } from "./regions/dialogs.ts";
+import { createDialogs } from "./regions/dialogs.ts";
+import type { Dialogs, DialogsOptions } from "./regions/dialogs.ts";
 import type { RegionCtx } from "./regions/context.ts";
 import { handleShellEvent, sidebarView, wireBottomItems, wirePanels } from "./regions/sidebar.ts";
 import { statusBarView } from "./regions/status_bar.ts";
@@ -25,10 +26,13 @@ export interface CreateAppOptions {
   storage?: Storage;
   /** Pixel hosts (native window) need different chrome sizing than the terminal. */
   title?: string;
+  /** Dialogs region seams (toast scheduler, clipboard). */
+  dialogs?: DialogsOptions;
 }
 
 export interface CoordApp {
   app: App;
+  dialogs: Dialogs;
   store: AppStore;
   ctx: RegionCtx;
 }
@@ -69,19 +73,20 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
     onShellEvent: (event: unknown) => handleShellEvent(ctx, event),
   };
   const view = () => mainView(ctx);
+  const dialogs = createDialogs(ctx, options.dialogs);
   // ---------------------------------------------------------------------------
 
-  const appOptions = { view, shell };
+  const appOptions = { view, shell, onEvent: dialogs.onEvent };
   const app =
     options.width !== undefined && options.height !== undefined
       ? new ShellApp(options.width, options.height, appOptions)
       : new ShellApp(appOptions);
   appRef = app;
 
-  attachDialogs(ctx);
+  dialogs.attach();
   // Store changes made outside an input event (board polling) must wake a live
   // session so it re-renders; `progress` is quadraui's sanctioned coalescing wake.
   const wake = progress(app.qui.waker(), () => undefined);
   store.subscribe(() => wake(undefined));
-  return { app, store, ctx };
+  return { app, store, ctx, dialogs };
 }
