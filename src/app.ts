@@ -10,6 +10,7 @@ import { MemoryStorage, MockCommandHost } from "./core/ports.ts";
 import type { CommandHost, Storage } from "./core/ports.ts";
 import { attachDialogs } from "./regions/dialogs.ts";
 import type { RegionCtx } from "./regions/context.ts";
+import { attachPipeline } from "./regions/pipeline.ts";
 import { handleShellEvent, sidebarView, wireBottomItems, wirePanels } from "./regions/sidebar.ts";
 import { statusBarView } from "./regions/status_bar.ts";
 import { mainView } from "./regions/workspace.ts";
@@ -79,6 +80,7 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
   appRef = app;
 
   attachDialogs(ctx);
+  attachPipeline(ctx);
   // Store changes made outside an input event (board polling) must wake a live
   // session so it re-renders; `progress` is quadraui's sanctioned coalescing wake.
   const wake = progress(app.qui.waker(), () => undefined);

@@ -22,14 +22,14 @@ test("activity-bar click switches the main view to the pipeline table", () => {
   const { h, coord } = boot();
   h.clickText("▶");
   assert.equal(coord.store.getState().shell.activePanel, "panel:pipeline");
-  h.assertText("interactive follow-up", "dellserver");
+  h.assertText("In progress (1)", "#748", "queued");
 });
 
 test("opening an issue from the sidebar opens a detail tab", () => {
   const { h, coord } = boot();
   h.clickText("#748");
   assert.equal(coord.store.getState().workspace.tabs.length, 1);
-  h.assertText("seam: golden /board fixture", "Assignments");
+  h.assertText("seam: golden /board fixture", "ASSIGNMENTS (2)");
 });
 
 test("a toast dispatched through the store is painted", () => {
