@@ -152,8 +152,9 @@ export function pipelineView(ctx: RegionCtx): Renderable {
 }
 
 /**
- * Pipeline key map, on the app's global `onEvent` fallback (keys the focused
- * widget did not take). Returns an unsubscribe-less installer: call once.
+ * Installs the focus follow-up for the pipeline panel. Call once. The key map
+ * itself is `pipelineOnEvent`, chained from app.ts because `setOnEvent` is a
+ * single slot (gap PG-10).
  */
 export function attachPipeline(ctx: RegionCtx): void {
   // `hasFocus` only PAINTS focus; moving real keyboard focus is an explicit
@@ -170,7 +171,11 @@ export function attachPipeline(ctx: RegionCtx): void {
       if (wanted !== undefined) ctx.app().actions.setFocus(wanted);
     }
   });
-  ctx.app().setOnEvent((event: unknown): boolean | void => {
+}
+
+/** Pipeline key map, on the app's global `onEvent` fallback (keys the focused widget did not take). */
+export function pipelineOnEvent(ctx: RegionCtx, event: unknown): boolean | void {
+  {
     const { shell, pipeline } = ctx.store.getState();
     if (shell.activePanel !== "panel:pipeline" || pipeline.searching) return;
     const key = keyName(event);
@@ -211,5 +216,5 @@ export function attachPipeline(ctx: RegionCtx): void {
       default:
         return;
     }
-  });
+  }
 }

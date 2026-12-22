@@ -78,12 +78,12 @@ export function rowDetailView(ctx: RegionCtx, row: PipelineRow | undefined): Ren
 }
 
 /** Detail tab opened from the sidebar tree (by issue number). */
-export function issueDetailView(ctx: RegionCtx, issueNumber: number): Renderable {
+export function issueDetailView(ctx: RegionCtx, issueNumber: number, idSuffix = ""): Renderable {
   const { board, pipeline } = ctx.store.getState();
   const issue = board.data?.issues.find((i) => i.number === issueNumber);
   if (issue === undefined || board.data === undefined) return Column([Text(` Issue #${issueNumber} not found`)]);
   const key = rowKey(issue.repo_name, issue.number);
   const row = pipeline.all.find((r) => r.key === key) ?? buildRows(board.data).find((r) => r.key === key);
   if (row === undefined) return Column([Text(` Issue #${issueNumber} not found`)]);
-  return List(detailItems(row, issue.body, issue.labels, issue.milestone_title), { id: `detail:list:${issueNumber}` });
+  return List(detailItems(row, issue.body, issue.labels, issue.milestone_title), { id: `detail:list:${issueNumber}${idSuffix}` });
 }

@@ -95,7 +95,7 @@ function boardTree(ctx: RegionCtx): Renderable {
   const byPath = new Map(rows.map((r) => [r.row.path.join(","), r]));
   const sel = ctx.store.getState().sidebar.selectedIssue;
   const selected = rows.find((r) => r.issue !== undefined && r.issue === sel)?.row.path;
-  const open = (path: number[]): void => {
+  const open = (path: number[], pin = false): void => {
     const hit = byPath.get(path.join(","));
     if (hit === undefined) return;
     if (hit.issue === undefined) {
@@ -103,7 +103,7 @@ function boardTree(ctx: RegionCtx): Renderable {
       ctx.store.dispatch({ type: "sidebar/collapse", repo: hit.repo, collapsed: !collapsed });
     } else {
       ctx.store.dispatch({ type: "sidebar/select", issue: hit.issue });
-      ctx.store.dispatch({ type: "workspace/open", tab: { kind: "issue", issue: hit.issue } });
+      ctx.store.dispatch({ type: "workspace/open", tab: { kind: "issue", issue: hit.issue, repo: hit.repo }, pin });
     }
   };
   return Tree(
@@ -111,8 +111,8 @@ function boardTree(ctx: RegionCtx): Renderable {
     {
       id: "sidebar:board-tree",
       selectedPath: selected,
-      onActivate: open,
-      onClick: open,
+      onActivate: (path: number[]) => open(path, true),
+      onClick: (path: number[]) => open(path),
       onToggleExpand: open,
     },
   );

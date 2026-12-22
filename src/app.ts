@@ -10,10 +10,10 @@ import { MemoryStorage, MockCommandHost } from "./core/ports.ts";
 import type { CommandHost, Storage } from "./core/ports.ts";
 import { attachDialogs } from "./regions/dialogs.ts";
 import type { RegionCtx } from "./regions/context.ts";
-import { attachPipeline } from "./regions/pipeline.ts";
+import { attachPipeline, pipelineOnEvent } from "./regions/pipeline.ts";
 import { handleShellEvent, sidebarView, wireBottomItems, wirePanels } from "./regions/sidebar.ts";
 import { statusBarView } from "./regions/status_bar.ts";
-import { mainView } from "./regions/workspace.ts";
+import { attachWorkspace, mainView, workspaceOnEvent } from "./regions/workspace.ts";
 import { createAppStore } from "./state.ts";
 import type { AppStore } from "./state.ts";
 
@@ -72,7 +72,7 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
   const view = () => mainView(ctx);
   // ---------------------------------------------------------------------------
 
-  const appOptions = { view, shell };
+  const appOptions = { view, shell, onEvent: (event: unknown) => workspaceOnEvent(ctx, event) || pipelineOnEvent(ctx, event) === true };
   const app =
     options.width !== undefined && options.height !== undefined
       ? new ShellApp(options.width, options.height, appOptions)
@@ -81,6 +81,7 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
 
   attachDialogs(ctx);
   attachPipeline(ctx);
+  attachWorkspace(ctx);
   // Store changes made outside an input event (board polling) must wake a live
   // session so it re-renders; `progress` is quadraui's sanctioned coalescing wake.
   const wake = progress(app.qui.waker(), () => undefined);
