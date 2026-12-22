@@ -63,12 +63,12 @@ export function scopeOfPanel(panel: string): ScopeName | undefined {
   return undefined;
 }
 
-export const tabsId = (scope: ScopeName, pane: number): string => `ws:${scope}:p${pane}:tabs`;
+export const tabsId = (scope: ScopeName, pane: number, gen = 0): string => `ws:${scope}:p${pane}:tabs:g${gen}`;
 export const splitId = (scope: ScopeName): string => `ws:${scope}:split`;
 
 // --- the tab strip (raw `tab_bar` wire leaf) -----------------------------------
 
-function tabStrip(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, split: boolean, focused: boolean): Node {
+function tabStrip(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, split: boolean, focused: boolean, gen: number): Node {
   const dispatch = ctx.store.dispatch;
   const tabs = pane.tabs.map((key, i) => ({
     label: docLabel(issueTitle(ctx, key), key.issue, pane.preview === i, split),
@@ -79,7 +79,7 @@ function tabStrip(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, spl
   }));
   return {
     kind: "tab_bar",
-    id: tabsId(scope, idx),
+    id: tabsId(scope, idx, gen),
     callbacks: {
       on_activate: (i: unknown) => dispatch({ type: "workspace/activate", index: Number(i), pane: idx, scope }),
       on_close: (i: unknown) => dispatch({ type: "workspace/close", index: Number(i), pane: idx, scope }),
@@ -102,18 +102,18 @@ function tabStrip(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, spl
   };
 }
 
-function paneView(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, split: boolean, focused: boolean): Renderable {
+function paneView(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, split: boolean, focused: boolean, gen: number): Renderable {
   if (pane.tabs.length === 0) return Column([Text(" Select an issue in the sidebar to open it")]);
   const key = pane.active === null ? undefined : pane.tabs[pane.active];
-  return Column([tabStrip(ctx, scope, idx, pane, split, focused), key === undefined ? Text("") : issueDetailView(ctx, key.issue)]);
+  return Column([tabStrip(ctx, scope, idx, pane, split, focused, gen), key === undefined ? Text("") : issueDetailView(ctx, key.issue)]);
 }
 
 /** The tab strip(s) and the active document(s) for one panel scope. */
 export function docWorkspaceView(ctx: RegionCtx, scope: ScopeName): Renderable {
   const s = ctx.store.getState().workspace[scope];
-  if (!isSplit(s)) return paneView(ctx, scope, 0, focusedPane(s), false, true);
+  if (!isSplit(s)) return paneView(ctx, scope, 0, focusedPane(s), false, true, s.gen);
   const [a, b] = s.panes;
-  return Split(paneView(ctx, scope, 0, a!, true, s.focused === 0), paneView(ctx, scope, 1, b!, true, s.focused === 1), {
+  return Split(paneView(ctx, scope, 0, a!, true, s.focused === 0, s.gen), paneView(ctx, scope, 1, b!, true, s.focused === 1, s.gen), {
     id: splitId(scope),
     orientation: "horizontal",
     ratio: s.ratio,
@@ -244,7 +244,7 @@ export function workspaceOnEvent(ctx: RegionCtx, event: unknown): boolean {
   // so the menu acts on the pane's ACTIVE tab).
   const md = (event as { MouseDown?: { button?: unknown; position?: { x: number; y: number }; widget?: string | null } } | null)?.MouseDown;
   if (md !== undefined && md !== null && md.button === "Right" && typeof md.widget === "string" && md.position !== undefined) {
-    const m = /^ws:(board|pipeline):p(\d+):tabs$/.exec(md.widget);
+    const m = /^ws:(board|pipeline):p(\d+):tabs:g\d+$/.exec(md.widget);
     if (m !== null) {
       const ms = m[1] as ScopeName;
       const pane = Number(m[2]);

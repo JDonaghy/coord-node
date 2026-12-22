@@ -22,7 +22,7 @@ import type { DocKey, Pane, WorkspaceEvent, WorkspaceState } from "../src/state/
 const k = (issue: number): DocKey => ({ repo: "r", issue });
 const nums = (p: Pane): number[] => p.tabs.map((t) => t.issue);
 const reduce = (s: WorkspaceState, ...es: WorkspaceEvent[]): WorkspaceState => es.reduce((a, e) => reduceWorkspace(a, e), s);
-const open = (issue: number, pin = false): WorkspaceEvent => ({ type: "workspace/open", tab: { kind: "issue", issue, repo: "r" }, pin });
+const open = (issue: number, pin = false, scope: "board" | "pipeline" = "board"): WorkspaceEvent => ({ type: "workspace/open", tab: { kind: "issue", issue, repo: "r" }, pin, scope });
 
 test("a single open appends one preview tab and activates it", () => {
   const p = openPreview(emptyPane, k(102));
@@ -152,7 +152,7 @@ test("the divider ratio is clamped and only stored while split", () => {
 });
 
 test("scopes never merge", () => {
-  const s = reduce(initialWorkspace, open(101, true), { ...open(201, true), scope: "pipeline" });
+  const s = reduce(initialWorkspace, open(101, true), open(201, true, "pipeline"));
   assert.deepEqual(nums(s.board.panes[0]!), [101]);
   assert.deepEqual(nums(s.pipeline.panes[0]!), [201]);
 });
@@ -181,7 +181,7 @@ test("a missing, empty or malformed tabs.json all mean no tabs, never a partial 
 
 test("restore only fills scopes the user has not already touched", () => {
   const touched = reduce(initialWorkspace, open(5, true));
-  const restored = reduceWorkspace(touched, { type: "workspace/restore", scopes: { board: { tabs: [k(1)], active: 0, preview: null } } });
+  const restored = reduce(touched, { type: "workspace/restore", scopes: { board: { tabs: [k(1)], active: 0, preview: null } } });
   assert.deepEqual(nums(restored.board.panes[0]!), [5]);
   assert.equal(restored.loaded, true);
 });

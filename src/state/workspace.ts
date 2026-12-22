@@ -27,6 +27,13 @@ export interface Scope {
   focused: number;
   /** Divider ratio of the first pane, 0..1. Only meaningful while split. */
   ratio: number;
+  /**
+   * Strip widget generation, bumped by every change that did not originate in the strip itself
+   * (keyboard, sidebar, menu, prune). It is folded into the tab-bar widget id so the widget remounts:
+   * a raw `tab_bar` leaf treats `is_active` equal to its mount-time value as "no opinion" and keeps
+   * the user's last click instead (gap WS-1).
+   */
+  gen: number;
 }
 
 export interface WorkspaceState {
@@ -43,7 +50,7 @@ export const MIN_RATIO = 0.1;
 export const MAX_RATIO = 0.9;
 
 export const emptyPane: Pane = { tabs: [], active: null, preview: null };
-export const emptyScope: Scope = { panes: [emptyPane], focused: 0, ratio: DEFAULT_SPLIT_RATIO };
+export const emptyScope: Scope = { panes: [emptyPane], focused: 0, ratio: DEFAULT_SPLIT_RATIO, gen: 0 };
 
 export const initialWorkspace: WorkspaceState = {
   board: emptyScope,
@@ -223,7 +230,17 @@ export function mergedForPersist(s: Scope): Pane {
 
 const clampRatio = (r: number): number => Math.min(MAX_RATIO, Math.max(MIN_RATIO, r));
 
+/** Events the tab strip widget itself produced: its own stored state is already right, so no remount. */
+const STRIP_ORIGIN = new Set(["workspace/activate", "workspace/ratio", "workspace/focus-pane"]);
+
 function reduceScope(s: Scope, ev: WorkspaceEvent): Scope {
+  const next = reduceScopeInner(s, ev);
+  if (next === s || STRIP_ORIGIN.has(ev.type)) return next;
+  const docsChanged = next.panes.length !== s.panes.length || next.panes.some((p, i) => p !== s.panes[i]);
+  return docsChanged ? { ...next, gen: s.gen + 1 } : next;
+}
+
+function reduceScopeInner(s: Scope, ev: WorkspaceEvent): Scope {
   const pane = "pane" in ev && ev.pane !== undefined ? ev.pane : s.focused;
   switch (ev.type) {
     case "workspace/open": {
@@ -250,7 +267,7 @@ function reduceScope(s: Scope, ev: WorkspaceEvent): Scope {
       return withPane(s, pane, (p) => reorder(p, ev.from, ev.to));
     case "workspace/split": {
       if (isSplit(s)) return s;
-      return { panes: [...s.panes.slice(0, s.focused + 1), emptyPane, ...s.panes.slice(s.focused + 1)], focused: s.focused + 1, ratio: DEFAULT_SPLIT_RATIO };
+      return { panes: [...s.panes.slice(0, s.focused + 1), emptyPane, ...s.panes.slice(s.focused + 1)], focused: s.focused + 1, ratio: DEFAULT_SPLIT_RATIO, gen: s.gen };
     }
     case "workspace/focus-next":
       return isSplit(s) ? { ...s, focused: (s.focused + 1) % s.panes.length } : s;
