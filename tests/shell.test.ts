@@ -28,7 +28,7 @@ test("activity-bar click switches the main view to the pipeline table", () => {
 test("opening an issue from the sidebar opens a detail tab", () => {
   const { h, coord } = boot();
   h.clickText("#748");
-  assert.equal(coord.store.getState().workspace.tabs.length, 1);
+  assert.equal(coord.store.getState().workspace.board.panes[0]!.tabs.length, 1);
   h.assertText("seam: golden /board fixture", "Assignments");
 });
 
