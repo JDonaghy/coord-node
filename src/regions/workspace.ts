@@ -165,6 +165,9 @@ export function keyInfo(event: unknown): KeyInfo | null {
   else if (typeof key === "object" && key !== null && typeof (key as { Char?: unknown }).Char === "string") name = (key as { Char: string }).Char;
   else if (typeof key === "object" && key !== null && typeof (key as { Named?: unknown }).Named === "string") name = (key as { Named: string }).Named;
   else return null;
+  // Focus-scoped events from some widgets (e.g. TextDisplay) stringify the key as Rust Debug (gap WS-8).
+  const dbg = /^(?:Char|Named)\((?:')?(.*?)(?:')?\)$/.exec(name);
+  if (dbg !== null) name = dbg[1]!;
   const m = (kp.modifiers ?? {}) as Record<string, boolean | undefined>;
   return { name, ctrl: m.ctrl === true, shift: m.shift === true, alt: m.alt === true };
 }
@@ -258,6 +261,15 @@ export function workspaceOnEvent(ctx: RegionCtx, event: unknown): boolean {
       }));
       ctx.app().actions.showOverlay("context_menu", { items }, md.position);
       return true;
+    }
+  }
+
+  // A left press inside a pane's document focuses that pane. Events carry only the leaf widget id, so
+  // the pane is read off the positional auto-id of the split's first/second slot (gap WS-7).
+  if (md !== undefined && md !== null && md.button === "Left" && typeof md.widget === "string" && scope !== undefined) {
+    const m = /^auto:(first|second)\./.exec(md.widget);
+    if (m !== null && isSplit(state.workspace[scope])) {
+      ctx.store.dispatch({ type: "workspace/focus-pane", pane: m[1] === "first" ? 0 : 1, scope });
     }
   }
 
