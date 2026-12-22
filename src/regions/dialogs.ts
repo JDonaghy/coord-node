@@ -17,7 +17,6 @@ import { CommandRunner, commandLabel } from "../core/commands.ts";
 import type { Command, CommandReport } from "../core/commands.ts";
 import { ACCELERATORS, resolveKey } from "../core/keymap.ts";
 import type { KeyAction } from "../core/keymap.ts";
-import { timerScheduler } from "../core/scheduler.ts";
 import type { Scheduler } from "../core/scheduler.ts";
 import { parseQuietHours, topModal, validateHandoff } from "../state/dialogs.ts";
 import type { ContextTarget, HandoffStage, Modal, ToastSeverity } from "../state/dialogs.ts";
@@ -74,7 +73,20 @@ function globalKey(obj: Record<string, unknown>): { name: string; mods: { ctrl?:
 const defaultTtl = (s: ToastSeverity): number => (s === "Warning" || s === "Error" ? 8000 : 4000);
 
 export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dialogs {
-  const scheduler = options.scheduler ?? timerScheduler;
+  // Default timers: the app's own waker. `waker().postAfter(ms, v)` is a native one-shot timer that
+  // delivers `{User: v}` to onEvent and wakes an idle live loop (no setTimeout, no extra wake plumbing).
+  // It cannot be cancelled, so a cancelled timer just finds nothing to run when it fires.
+  const timers = new Map<number, () => void>();
+  let nextTimer = 1;
+  const wakerScheduler: Scheduler = {
+    after(ms, fn) {
+      const id = nextTimer++;
+      timers.set(id, fn);
+      ctx.app().qui.waker().postAfter(ms, { coordTimer: id });
+      return () => void timers.delete(id);
+    },
+  };
+  const scheduler = options.scheduler ?? wakerScheduler;
   const ttl = options.toastTtlMs ?? defaultTtl;
   const { store } = ctx;
   const state = () => store.getState().dialogs;
@@ -385,6 +397,14 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
     if (typeof event !== "object" || event === null) return false;
     const obj = event as Record<string, unknown>;
 
+    if ("User" in obj) {
+      const timer = (obj.User as { coordTimer?: number } | null)?.coordTimer;
+      if (timer === undefined) return false;
+      const fn = timers.get(timer);
+      timers.delete(timer);
+      fn?.();
+      return true;
+    }
     if ("MessageDialogResolved" in obj) {
       resolveDialog(String(obj.MessageDialogResolved));
       return true;

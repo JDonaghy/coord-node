@@ -127,3 +127,18 @@ test("shortcuts still work when a Tree has focus (the tree hands unclaimed keys 
   h.press("r");
   assert.deepEqual(commands.calls, [{ verb: "refresh" }]);
 });
+
+test("default timers: a toast really expires through quadraui's own waker timer (no manual scheduler)", async () => {
+  const { harness } = await import("@quadraui/node/testing");
+  const { createApp } = await import("../src/app.ts");
+  const coord = createApp({ width: 100, height: 20, dialogs: { toastTtlMs: () => 30 } });
+  const h = harness(coord.app);
+  coord.dialogs.toast("Real timer", "Info");
+  h.step();
+  h.assertText("Real timer");
+  await new Promise((r) => setTimeout(r, 120));
+  h.step(); // delivers {User:{coordTimer}} -> dismiss
+  h.step();
+  h.assertNotText("Real timer");
+  assert.equal(coord.store.getState().dialogs.toasts.length, 0);
+});
