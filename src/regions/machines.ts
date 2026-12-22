@@ -20,6 +20,9 @@ export const MACHINE_COLUMNS: ColumnDescriptor[] = [
 
 const CPU_COLOR: Color = { r: 80, g: 160, b: 240, a: 255 };
 const MEM_COLOR: Color = { r: 120, g: 200, b: 120, a: 255 };
+/** A TUI cell is 16 px tall in the portable-pixel layout space. */
+const ROW_PX = 16;
+const CHART_ROWS = 8;
 const WARN_COLOR: Color = { r: 220, g: 160, b: 60, a: 255 };
 
 /**
@@ -30,10 +33,17 @@ const WARN_COLOR: Color = { r: 220, g: 160, b: 60, a: 255 };
  * passes the raw wire leaf (`{id, chart}`), the documented escape hatch for
  * `Renderable`. See docs/parity/slice-live-gaps.md.
  */
-export function metricChart(label: string, samples: readonly MetricSample[], pick: (s: MetricSample) => number | null, color: Color): Renderable {
+export function metricChart(
+  label: string,
+  samples: readonly MetricSample[],
+  pick: (s: MetricSample) => number | null,
+  color: Color,
+  size?: { Fixed: number },
+): Renderable {
   const id = `machines:chart:${label.toLowerCase()}`;
   return {
     id,
+    ...(size === undefined ? {} : { size }),
     chart: {
       id,
       kind: "Line",
@@ -57,7 +67,14 @@ export function metricCharts(ctx: RegionCtx, machine: string): Renderable[] {
   if (metricsStatus.kind === "not-supported") return [unavailable("metrics unavailable \u2014 daemon predates /machines/metrics")];
   if (metricsStatus.kind === "error") return [unavailable(`metrics unavailable \u2014 ${metricsStatus.message}`)];
   const samples = metrics[machine] ?? [];
-  return [metricChart("CPU", samples, (s) => s.cpu, CPU_COLOR), metricChart("Mem", samples, (s) => s.mem, MEM_COLOR)];
+  // GAP LV-2: two equal-share charts get half-row rects on odd heights and the second paints one row
+  // past its rect (over the status bar). Whole-row Fixed size for CPU; Mem takes the (whole-row) rest.
+  // GAP LV-3: a Chart paints its bottom y-tick label one row below its rect; a 1-row spacer painted after it hides that.
+  return [
+    metricChart("CPU", samples, (s) => s.cpu, CPU_COLOR, { Fixed: CHART_ROWS * ROW_PX }),
+    metricChart("Mem", samples, (s) => s.mem, MEM_COLOR),
+    TextDisplay([{ spans: [{ text: " " }] }], { id: "machines:chart-spacer", size: ROW_PX }),
+  ];
 }
 
 export function machinesView(ctx: RegionCtx): Renderable {
@@ -73,7 +90,8 @@ export function machinesView(ctx: RegionCtx): Renderable {
       id: "machines:table",
       hasFocus: true,
       selected,
-      size: "40%",
+      // GAP LV-4: `size: "content"` measures one row short (the last data row is clipped), so size it explicitly: header + rows.
+      size: (machines.length + 1) * ROW_PX,
       onSelect: (row: number) => ctx.store.dispatch({ type: "machines/select", name: machines[row]?.name }),
     },
   );
