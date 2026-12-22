@@ -33,8 +33,10 @@ const statusBar = (text: string) => ({
   status_bar: { id: "sb", left_segments: [{ text, fg: WHITE, bg: BLACK }], right_segments: [] },
 });
 
-test("LV-1 the app layer exports a typed Chart() constructor with chart-event callbacks", { todo: "no Chart/ProgressBar node constructor in @quadraui/node/app; raw wire leaf only" }, () => {
+// LV-1: fixed on develop (#3628, typed Chart()/Progress() constructors); now an ordinary passing test.
+test("LV-1 the app layer exports typed Chart() and Progress() constructors (fixed on develop, #3628)", () => {
   assert.equal(typeof (appLayer as Record<string, unknown>).Chart, "function");
+  assert.equal(typeof (appLayer as Record<string, unknown>).Progress, "function");
 });
 
 test("LV-2 equal-share Column children stay inside the parent on an odd row count", { todo: "second child is rounded up and extends one row past the parent" }, () => {

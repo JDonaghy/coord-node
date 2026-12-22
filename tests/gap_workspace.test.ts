@@ -73,7 +73,7 @@ test("WS-6: Split reports a finished divider drag through a callback option", { 
   assert.deepEqual(seen.map((r) => Math.round(r * 100)), [25]);
 });
 
-test("WS-7: a pointer event names the pane (container) it landed in, not only the leaf's positional auto-id", { todo: "WS-7" }, () => {
+test("WS-7: a pointer event names the pane (container) it landed in, not only the leaf's positional auto-id", { todo: "WS-7: Node Column/Row are unaddressable (nodes.ts Column: id null, no onClick); #3636 added ContainerClicked in the Rust app layer only, Node/Python carry is open #3635/#3637/#3638" }, () => {
   const events: string[] = [];
   const view = () => Split(Column([TextDisplay([{ spans: [{ text: "left doc" }] }], { id: "doc-left" })]), Column([Text("right doc")]), { id: "sp" });
   const h = harness(new App(40, 4, { view, onEvent: (e) => { events.push(JSON.stringify(e)); } }));

@@ -24,14 +24,23 @@ const dialog = (buttons = true) => ({
 });
 
 // DLG-1 -----------------------------------------------------------------------------------
-test("DLG-1: a layout_dialog content subtree accepts the same Node tree view() does, callbacks included", { todo: "no Dialog node; overlay content must be hand-built wire (walk() is private)" }, () => {
+// Re-triaged against fcc63f9 (develop): App.showDialog (#3623) now takes a Node tree for a layout_dialog,
+// callbacks included, so the original DLG-1 repro is a normal passing test. The residual is popover
+// content (DLG-1b): there is still no Popover node and showOverlay("popover") takes wire content only.
+test("DLG-1: App.showDialog opens a layout_dialog from the same Node tree view() takes, callbacks included (fixed on develop, #3623)", () => {
   const { app, h } = plainApp();
   let clicked = false;
-  // Desired: pass the Node tree straight in, ids/callbacks resolved like in view().
-  app.actions.showOverlay("layout_dialog", { dialog: dialog(false), content: Column([Button("Go", { id: "go", onClick: () => (clicked = true) })]) as never }, { width: 30, height: 5 });
+  app.showDialog(Column([Button("Go", { id: "go", onClick: () => (clicked = true) })]), { title: "Dialog" });
   h.step();
   h.clickText("Go");
   assert.equal(clicked, true);
+});
+
+test("DLG-1b: a popover's content accepts the same Node tree view() does", { todo: "no Popover node; showOverlay('popover') content must be hand-built wire (a Node throws InvalidDescriptorError: Function cannot be represented as a descriptor)" }, () => {
+  const { app, h } = plainApp();
+  app.actions.showOverlay("popover", { float: { id: "p", focusable: true, border: false, anchor: { margin: 0, preferred: "Bottom", rect: { x: 5, y: 2, width: 40, height: 1 } } }, content: Column([Text("POPOVER-NODE-BODY")]) as never }, { width: 20, height: 3 });
+  h.step();
+  assert.ok(h.contains("POPOVER-NODE-BODY"));
 });
 
 // DLG-2 -----------------------------------------------------------------------------------
@@ -57,7 +66,7 @@ test("DLG-3: an overlay opened later paints above an earlier one (context menu o
   assert.ok(h.contains("MENU-ITEM-A"), "the later context menu should be visible above the palette");
 });
 
-test("DLG-3b: a confirm opened over a layout_dialog leaves the layout_dialog underneath", { todo: "message_dialog and layout_dialog share one modal slot, the second replaces the first" }, () => {
+test("DLG-3b: a confirm opened over a layout_dialog leaves the layout_dialog underneath", { todo: "message_dialog and layout_dialog share one modal slot, the second replaces the first (documented for showDialog too: runtime.ts \"single-dialog-at-a-time slot\")" }, () => {
   const { app, h } = plainApp();
   app.actions.showOverlay("layout_dialog", { dialog: dialog(), content: { id: "t", text_display: { id: "t", lines: [{ spans: [{ text: "FORM-DIALOG-BODY" }] }] } } }, { width: 40, height: 5 });
   h.step();
@@ -68,7 +77,7 @@ test("DLG-3b: a confirm opened over a layout_dialog leaves the layout_dialog und
 });
 
 // DLG-4 (doc gap, passes: documents what exists) -------------------------------------------
-test("DLG-4: a native one-shot timer exists (waker().postAfter -> {User}) although docs/db_client say there is no tick hook", async () => {
+test("DLG-4: a native one-shot timer exists (waker().postAfter -> {User}); App.onTick (#3626) is the supported tick hook on develop", async () => {
   const events: unknown[] = [];
   const { app, h } = plainApp(events);
   app.qui.waker().postAfter(10, { t: 1 });
@@ -77,7 +86,18 @@ test("DLG-4: a native one-shot timer exists (waker().postAfter -> {User}) althou
   assert.ok(events.some((e) => JSON.stringify(e) === JSON.stringify({ User: { t: 1 } })));
 });
 
-test("DLG-4b: Toast carries its own lifetime, so auto-dismiss needs no app-side timer", { todo: "the toast descriptor has no ttl/duration field; the engine only offers dismissOverlay" }, async () => {
+test("DLG-4c: App.onTick + Harness.tick drive an app-side toast auto-dismiss deterministically (fixed on develop, #3626)", () => {
+  let ticks = 0;
+  const app = new App(80, 24, { view: () => Text("base screen"), quitKeys: false, onTick: () => { if (++ticks === 2) app.actions.dismissOverlay("toast:t1"); } });
+  const h = harness(app);
+  app.actions.showOverlay("toast", { id: "toast:t1", title: "Gone soon", severity: "Info" }, null);
+  h.step();
+  assert.ok(h.contains("Gone soon"));
+  h.tick(1);
+  assert.ok(!h.contains("Gone soon"));
+});
+
+test("DLG-4b: Toast carries its own lifetime, so auto-dismiss needs no app-side timer", { todo: "convenience only since #3626: the toast descriptor still has no ttl/duration field (auto-dismiss is app-side via onTick, see DLG-4c)" }, async () => {
   const { app, h } = plainApp();
   app.actions.showOverlay("toast", { id: "t1", title: "Gone soon", severity: "Info", duration_ms: 20 }, null);
   h.step();
