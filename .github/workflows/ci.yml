@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      COORD_NODE_QUADRAUI_CACHE: ${{ github.workspace }}/.quadraui-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Read quadraui pin
+        id: pin
+        run: echo "sha=$(node -p "require('./scripts/quadraui-pin.json').sha")" >> "$GITHUB_OUTPUT"
+      # One built @quadraui/node per pinned sha: the key IS the pin, so bumping
+      # scripts/quadraui-pin.json is the only thing that triggers a rebuild.
+      - uses: actions/cache@v4
+        with:
+          path: .quadraui-cache
+          key: quadraui-${{ runner.os }}-${{ steps.pin.outputs.sha }}
+      - run: npm ci
+      - name: Build/link pinned @quadraui/node
+        run: npm run ensure-quadraui
+      - run: npm run typecheck
+      - run: npm test
