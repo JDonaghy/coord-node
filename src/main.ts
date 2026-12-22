@@ -1,7 +1,8 @@
 import { NoNativeBackendError } from "@quadraui/node";
 import { createApp } from "./app.ts";
 import { BoardClient } from "./core/board_client.ts";
-import { startPolling } from "./core/poller.ts";
+import { MetricsClient } from "./core/metrics_client.ts";
+import { startClock, startMetricsPolling, startPolling } from "./core/poller.ts";
 import { parseArgs } from "./host/env.ts";
 
 /**
@@ -21,6 +22,10 @@ async function main(): Promise<void> {
   }
   const { app, store } = createApp({ title: "coord-node" });
   startPolling(new BoardClient({ baseUrl: url, token: config.token }), store, 5000);
+  startMetricsPolling(new MetricsClient({ baseUrl: url, token: config.token }), store, 10_000, {
+    isActive: () => store.getState().shell.activePanel === "panel:machines",
+  });
+  startClock(store);
   try {
     if (config.gui) app.runNative("coord-node");
     else app.runTui();
