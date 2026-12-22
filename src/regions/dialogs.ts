@@ -209,6 +209,7 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
 
   dialogs.attach = () => {
     const q = ctx.app().qui;
+    viewport(); // prime: `qui.viewport()` only works outside a dispatch (gap DLG-10)
     for (const a of ACCELERATORS) q.registerAccelerator({ id: a.id, binding: { Literal: a.binding }, scope: "Global", label: a.label });
     return store.subscribe(() => {
       syncModal();
@@ -404,6 +405,11 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
       timers.delete(timer);
       fn?.();
       return true;
+    }
+    if ("WindowResized" in obj) {
+      const vp = (obj.WindowResized as { viewport?: { width?: number; height?: number } }).viewport;
+      if (typeof vp?.width === "number" && typeof vp.height === "number") lastViewport = { width: vp.width, height: vp.height };
+      return false;
     }
     if ("MessageDialogResolved" in obj) {
       resolveDialog(String(obj.MessageDialogResolved));

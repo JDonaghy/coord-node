@@ -102,3 +102,10 @@ test("overlay stacking: a confirm over a context menu over a palette unwinds one
   assert.equal(coord.store.getState().dialogs.modals.length, 0);
   h.assertNotText("Find issue");
 });
+
+test("the palette is centred using the viewport size captured outside the dispatch", () => {
+  const { h } = bootDialogs({ width: 140 });
+  h.press("p", { ctrl: true });
+  const [x] = h.locateAll("Find issue")[0] ?? [-1];
+  assert.ok(x >= 36 && x <= 46, `title at x=${x}`); // 140-wide viewport, 70-wide popover => starts at 35
+});
