@@ -1,6 +1,7 @@
 {
   "name": "coord-node",
   "version": "0.0.0",
+  "license": "MIT",
   "private": true,
   "description": "A quadraui (@quadraui/node) port of coord-tui, the code-coordinator board.",
   "type": "module",
