@@ -193,7 +193,7 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
     for (const t of state().toasts) {
       if (toastsShown.has(t.id)) continue;
       actions.showOverlay("toast", { id: `toast:${t.id}`, title: t.title, body: t.body, severity: t.severity }, null);
-      // No tick hook in the App layer (gap DLG-4): a scheduler + the store's wake drives auto-dismiss.
+      // Auto-dismiss runs on the injected Scheduler port (browser-safe). quadraui's App.onTick (#3626) now exists; wiring the port to it is a follow-up.
       toastsShown.set(
         t.id,
         scheduler.after(ttl(t.severity), () => store.dispatch({ type: "dialogs/toast-dismiss", id: t.id })),
