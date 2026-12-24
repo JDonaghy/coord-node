@@ -6,13 +6,15 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { QuiApp } from "@quadraui/node";
+import { readFileSync } from "node:fs";
 import { ShellApp, Text } from "@quadraui/node/app";
 import { harness } from "@quadraui/node/testing";
 import { boot } from "./harness.ts";
 
-test("QG-1 default build has a native backend", { todo: "default build has no gtk/macos/win feature" }, () => {
-  assert.notEqual(QuiApp.nativeBackend(), null);
+test("QG-1 the pinned quadraui-node ships an opt-in native build script", () => {
+  // #3747: the default build stays headless/TUI-only by design; `npm run build:native` picks the platform feature.
+  const pkg = JSON.parse(readFileSync(new URL("../node_modules/@quadraui/node/package.json", import.meta.url), "utf8")) as { scripts?: Record<string, string> };
+  assert.ok(pkg.scripts?.["build:native"], "build:native script");
 });
 
 test("QG-3 shell config `title` is painted when has_title_bar is set", { todo: "title bar renders blank" }, () => {

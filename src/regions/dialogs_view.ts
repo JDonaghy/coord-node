@@ -115,8 +115,6 @@ export function buildOverlay(modal: Modal, env: ViewEnv): Overlay {
       const content = Column([
         Text(`Quiet hours for ${modal.machine}`, { size: "content" }),
         Form([field], { id: IDS.quietForm, focusedField: IDS.quietWindow, hasFocus: true, size: "content" }),
-        // Workaround (gap DLG-8): the Form paints only a "!" marker for `validation`, never its message.
-        ...(modal.error !== undefined ? [Text(`Error: ${modal.error}`, { size: "content" })] : []),
       ]);
       const { wire } = buildOverlayTree(content, "dlg:qh");
       return {
@@ -167,7 +165,6 @@ export function buildOverlay(modal: Modal, env: ViewEnv): Overlay {
           ],
           { id: IDS.handoffForm, focusedField: modal.focusField === "rerun" ? IDS.handoffRerun : IDS.handoffFindings, hasFocus: true },
         ),
-        ...(err !== undefined && modal.error !== undefined ? [Text(`Error: ${err}`, { size: "content" })] : []),
       ]);
       const { wire } = buildOverlayTree(content, "dlg:handoff");
       return {

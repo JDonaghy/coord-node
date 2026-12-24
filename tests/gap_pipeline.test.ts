@@ -16,7 +16,7 @@ const mk = (w: number, h: number, view: () => unknown) => new App(w, h, { view }
 const rowsOf = (n: number, prefix = "r") => Array.from({ length: n }, (_, i) => ({ cells: [T(`${prefix}${i}`)] }));
 const ONE_COL = [{ title: "A", width: { Flex: 1 } }];
 
-test("PG-1 Column accepts null/undefined children (its Renderable type allows them)", { todo: "TypeMismatchError: children[0] must be an object" }, () => {
+test("PG-1 Column accepts null/undefined children (its Renderable type allows them)", () => { // fixed upstream: #3674 {
   const h = harness(mk(20, 4, () => Column([null, Text("kept")])));
   assert.ok(h.contains("kept"));
 });

@@ -58,7 +58,7 @@ test("LV-3 a Chart paints only inside its own rect (bottom y-tick label)", { tod
   assert.equal(below.trim(), "", `row below the 13-row chart must stay blank, got ${JSON.stringify(below)}`);
 });
 
-test("LV-4 Table size:'content' reserves header + every data row", { todo: "content size is one row short; the last data row is clipped" }, () => {
+test("LV-4 Table size:'content' reserves header + every data row", () => { // fixed upstream: #3677 {
   const cols = [{ title: "A", width: { Flex: 1 } }];
   const rows = ["row0", "row1"].map((t) => ({ cells: [{ spans: [{ text: t }] }] }));
   const app = new App(30, 10, { view: () => Column([Table(cols, rows, { id: "t", size: "content" }), Text("AFTER")]) });

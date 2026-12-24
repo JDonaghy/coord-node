@@ -188,11 +188,14 @@ test("DLG-7b: a headless clipboard write stays inside the process", { todo: "hea
 });
 
 // DLG-8 -----------------------------------------------------------------------------------
-test("DLG-8: a Form field's validation message and hint are painted in the TUI", { todo: "only a '!' marker is painted; message and hint text never appear" }, () => {
-  const app = new App(60, 6, { view: () => Column([Form([TextInputField("Window", "25:00", { id: "w", hint: "HINT-TEXT", validation: { Error: "ERROR-TEXT" } })], { id: "f" })]) });
-  const h = harness(app);
-  assert.ok(h.contains("ERROR-TEXT"), "validation message");
-  assert.ok(h.contains("HINT-TEXT"), "hint");
+test("DLG-8a: a Form field's validation message is painted in the TUI", () => { // fixed upstream: #3695
+  const app = new App(60, 6, { view: () => Column([Form([TextInputField("Window", "25:00", { id: "w", validation: { Error: "ERROR-TEXT" } })], { id: "f" })]) });
+  assert.ok(harness(app).contains("ERROR-TEXT"), "validation message");
+});
+
+test("DLG-8b: a Form field's hint is painted in the TUI (a validation message replaces it)", () => { // fixed upstream: #3695
+  const app = new App(60, 6, { view: () => Column([Form([TextInputField("Window", "25:00", { id: "w", hint: "HINT-TEXT" })], { id: "f" })]) });
+  assert.ok(harness(app).contains("HINT-TEXT"), "hint");
 });
 
 // DLG-9 -----------------------------------------------------------------------------------

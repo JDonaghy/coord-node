@@ -45,7 +45,7 @@ test("quiet hours: a malformed window keeps the dialog open, shows the error, sp
   h.step();
   clickBottom(h, "Set");
   assert.equal(commands.calls.length, 0);
-  h.assertText("Set quiet hours", "25:00-08:00", "Error: window must look like");
+  h.assertText("Set quiet hours", "25:00-08:00", "window must look like");
   assert.equal(coord.store.getState().dialogs.modals[0]?.kind, "quiet-hours");
 });
 
@@ -89,7 +89,7 @@ test("handoff (request changes): the form needs findings; empty submit shows the
   h.assertText("Request changes: claude-coordinator#748", "Findings", "Re-run review after", "Send to fix");
   h.clickText("Send to fix");
   assert.equal(commands.calls.length, 0);
-  h.assertText("Error: Findings are required to request changes", "Request changes: claude-coordinator#748");
+  h.assertText("Findings are required to request changes", "Request changes: claude-coordinator#748");
   assert.equal(coord.store.getState().dialogs.modals.length, 1);
 });
 

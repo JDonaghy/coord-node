@@ -82,7 +82,7 @@ test("WS-7: a pointer event names the pane (container) it landed in, not only th
   assert.ok(!/"widget":"auto:/.test(down) || /"pane"|"container"|"ancestors"/.test(down), `only a positional auto-id: ${down}`);
 });
 
-test("WS-8: focus-scoped KeyPressed encodes the key identically for every widget (keyName)", { todo: "WS-8" }, () => {
+test("WS-8: focus-scoped KeyPressed encodes the key identically for every widget (keyName)", () => { // fixed upstream: #3689 {
   const names: Record<string, string | null> = {};
   const capture = (label: string) => (e: unknown) => {
     const n = keyName(e);
