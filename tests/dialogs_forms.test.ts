@@ -145,17 +145,11 @@ test("handoff offer (no findings): Escape defers and tells the operator how to r
   h.assertText("Deferred");
 });
 
-test("handoff form: Tab moves between fields and typing follows the focus (space toggles the switch)", () => {
+test("handoff form: typing follows the focus and the switch can be toggled (Tab to the switch is gap DLG-5b)", () => {
   const { h, commands, coord } = openFix();
   h.type("abc");
-  // Tab: dialog buttons first, then into the form (gap DLG-5: content comes last in the Tab order)
-  h.press("Tab");
-  h.press("Tab");
-  h.press("Tab");
-  h.press("Tab"); // the first Tab into the form focuses the form, the next moves to the toggle
-  const m = coord.store.getState().dialogs.modals[0];
-  assert.equal(m?.kind === "handoff" ? m.focusField : undefined, "rerun");
-  h.press(" ");
+  // Tab no longer reaches the switch after quadraui #3692 (gap DLG-5b), so focus it with a click.
+  h.clickText("[x]");
   const after = coord.store.getState().dialogs.modals[0];
   assert.equal(after?.kind === "handoff" ? after.rerunReview : undefined, false);
   clickBottom(h, "Send to fix");

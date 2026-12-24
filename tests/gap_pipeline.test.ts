@@ -21,7 +21,7 @@ test("PG-1 Column accepts null/undefined children (its Renderable type allows th
   assert.ok(h.contains("kept"));
 });
 
-test("PG-2a Table takes an app-controlled scroll position", { todo: "no scrollOffset/scrollPx option; wire DataTable.scroll_offset is unreachable" }, () => {
+test("PG-2a Table takes an app-controlled scroll position", () => { // fixed upstream: #3669
   const h = harness(mk(20, 8, () => Table(ONE_COL, rowsOf(100), { id: "t", scrollOffset: 30 } as never)));
   assert.equal(h.find({ id: "t" }).scrollOffset, 30);
 });

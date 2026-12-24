@@ -21,7 +21,7 @@ const rawTabBar = (id: string, labels: string[], isActive: (i: number) => boolea
   }),
 });
 
-test("WS-1: a raw tab_bar's declared is_active is ignored once it equals its mount-time value after a user click", { todo: "WS-1" }, () => {
+test("WS-1: a raw tab_bar's declared is_active is ignored once it equals its mount-time value after a user click", () => { // fixed upstream: #3679
   let active = 2;
   const node = (): Node => {
     const n = rawTabBar("bar", ["aa", "bb", "cc"], (i) => i === active);

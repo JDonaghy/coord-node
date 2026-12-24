@@ -108,7 +108,7 @@ test("DLG-4b: Toast carries its own lifetime, so auto-dismiss needs no app-side 
 });
 
 // DLG-5 -----------------------------------------------------------------------------------
-test("DLG-5: Tab inside a layout_dialog's Form can leave the Form again (no keyboard trap)", { todo: "Tab cycles between the form's fields forever and never reaches the next widget" }, () => {
+test("DLG-5: Tab inside a layout_dialog's Form can leave the Form again (no keyboard trap)", () => { // fixed upstream: #3692
   const { app, h } = plainApp();
   const wire = { id: "form", form: { id: "form", fields: [
     { id: "fa", label: { spans: [{ text: "A" }] }, kind: { TextInput: { value: "a" } } },
@@ -123,6 +123,27 @@ test("DLG-5: Tab inside a layout_dialog's Form can leave the Form again (no keyb
   }
   const intoForm = order.indexOf("form");
   assert.ok(intoForm >= 0 && order.slice(intoForm).includes("cancel"), `focus order: ${order.join(" > ")}`);
+});
+
+// DLG-5b ----------------------------------------------------------------------------------
+test("DLG-5b: every Tab pass through a layout_dialog's Form visits every field", { todo: "after #3692, a re-entry into the Form lands on the last field, so the earlier fields are skipped" }, () => {
+  const { app, h } = plainApp();
+  const wire = { id: "form", form: { id: "form", fields: [
+    { id: "fa", label: { spans: [{ text: "A" }] }, kind: { TextInput: { value: "a" } } },
+    { id: "fb", label: { spans: [{ text: "B" }] }, kind: { Toggle: { value: false } } },
+  ] } };
+  app.actions.showOverlay("layout_dialog", { dialog: dialog(), content: wire }, { width: 40, height: 6 });
+  h.step();
+  const order: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    h.press("Tab");
+    order.push(String(app._focusedId));
+  }
+  // Split the focus order into Tab cycles (each starts at "cancel"); every COMPLETE cycle must visit
+  // the form twice (fa, then fb). The trailing partial cycle is ignored.
+  const cycles = order.join(" ").split("cancel").slice(1, -1);
+  assert.ok(cycles.length >= 2, order.join(" "));
+  for (const c of cycles) assert.equal((c.match(/form/g) ?? []).length, 2, `cycle "cancel${c}" in focus order: ${order.join(" ")}`);
 });
 
 // DLG-6 -----------------------------------------------------------------------------------
