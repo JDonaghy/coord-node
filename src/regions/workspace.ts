@@ -9,8 +9,8 @@
  * Honest approximations forced by the bindings are listed in
  * `docs/parity/slice-workspace-gaps.md` (WS-*): the tab strip is a raw
  * `tab_bar` wire leaf (the `Tabs` helper cannot express the `[active]`
- * frame or scroll offset), tab-level right/middle click has no tab index, and
- * no backend paints the overflow arrows.
+ * frame, and its fixed one-row size is still WS-9/WS-10). Right-click names its tab
+ * since quadraui#3696 (`on_context_menu`).
  */
 import { Column, Split, Text } from "@quadraui/node/app";
 import type { Node, Renderable } from "@quadraui/node/app";
@@ -85,6 +85,8 @@ function tabStrip(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, spl
       on_close: (i: unknown) => dispatch({ type: "workspace/close", index: Number(i), pane: idx, scope }),
       on_reorder: (from: unknown, to: unknown) =>
         dispatch({ type: "workspace/reorder", from: Number(from), to: Number(to), pane: idx, scope }),
+      // Right-click on a tab names that tab since quadraui#3696 (gap WS-3), so the menu acts on it.
+      on_context_menu: (i: unknown, position: unknown) => openTabMenu(ctx, scope, idx, Number(i), position as { x: number; y: number }),
     },
     children: {},
     // One row on a cell grid; see gap WS-9 for why this is a fixed pixel size.
@@ -178,7 +180,7 @@ interface InputState {
   /** Scope state before the speculative `Ctrl-W` close, restored if a pane chord follows. */
   undo: Scope | undefined;
   /** Pane the open tab context menu belongs to. */
-  menu: { scope: ScopeName; pane: number } | undefined;
+  menu: { scope: ScopeName; pane: number; index: number } | undefined;
 }
 
 const inputs = new WeakMap<RegionCtx, InputState>();
@@ -197,6 +199,19 @@ const MENU_ITEMS = [
   { id: "wsmenu:close-all", text: "Close all" },
   { id: "wsmenu:pin", text: "Pin tab" },
 ];
+
+/** Opens the tab context menu for tab `index` of `pane` (the `on_context_menu` callback of the tab strip). */
+function openTabMenu(ctx: RegionCtx, scope: ScopeName, pane: number, index: number, position: { x: number; y: number }): void {
+  ctx.store.dispatch({ type: "workspace/focus-pane", pane, scope });
+  input(ctx).menu = { scope, pane, index };
+  const p = ctx.store.getState().workspace[scope].panes[pane];
+  const pinnable = p !== undefined && p.preview !== null && p.preview === index;
+  const items = MENU_ITEMS.filter((it) => it.id !== "wsmenu:pin" || pinnable).map((it) => ({
+    id: it.id,
+    label: { spans: [{ text: it.text }] },
+  }));
+  ctx.app().actions.showOverlay("context_menu", { items }, position);
+}
 
 /**
  * The app's global event hook (wired in `app.ts`): `Ctrl-W` / `Ctrl-W v|w|x`,
@@ -223,8 +238,7 @@ export function workspaceOnEvent(ctx: RegionCtx, event: unknown): boolean {
   // Context menu pick.
   const picked = (event as { ContextMenuItemActivated?: string } | null)?.ContextMenuItemActivated;
   if (typeof picked === "string" && picked.startsWith("wsmenu:") && st.menu !== undefined) {
-    const { scope: ms, pane } = st.menu;
-    const index = ctx.store.getState().workspace[ms].panes[pane]?.active ?? 0;
+    const { scope: ms, pane, index } = st.menu;
     st.menu = undefined;
     switch (picked) {
       case "wsmenu:close":
@@ -243,26 +257,7 @@ export function workspaceOnEvent(ctx: RegionCtx, event: unknown): boolean {
     return true;
   }
 
-  // Right-click on a tab strip opens the tab menu (gap WS-3: the event carries no tab index,
-  // so the menu acts on the pane's ACTIVE tab).
   const md = (event as { MouseDown?: { button?: unknown; position?: { x: number; y: number }; widget?: string | null } } | null)?.MouseDown;
-  if (md !== undefined && md !== null && md.button === "Right" && typeof md.widget === "string" && md.position !== undefined) {
-    const m = /^ws:(board|pipeline):p(\d+):tabs:g\d+$/.exec(md.widget);
-    if (m !== null) {
-      const ms = m[1] as ScopeName;
-      const pane = Number(m[2]);
-      ctx.store.dispatch({ type: "workspace/focus-pane", pane, scope: ms });
-      st.menu = { scope: ms, pane };
-      const p = ctx.store.getState().workspace[ms].panes[pane];
-      const pinnable = p !== undefined && p.preview !== null && p.preview === p.active;
-      const items = MENU_ITEMS.filter((it) => it.id !== "wsmenu:pin" || pinnable).map((it) => ({
-        id: it.id,
-        label: { spans: [{ text: it.text }] },
-      }));
-      ctx.app().actions.showOverlay("context_menu", { items }, md.position);
-      return true;
-    }
-  }
 
   // A left press inside a pane's document focuses that pane. Events carry only the leaf widget id, so
   // the pane is read off the positional auto-id of the split's first/second slot (gap WS-7).

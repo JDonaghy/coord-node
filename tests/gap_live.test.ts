@@ -39,7 +39,7 @@ test("LV-1 the app layer exports typed Chart() and Progress() constructors (fixe
   assert.equal(typeof (appLayer as Record<string, unknown>).Progress, "function");
 });
 
-test("LV-2 equal-share Column children stay inside the parent on an odd row count", { todo: "second child is rounded up and extends one row past the parent" }, () => {
+test("LV-2 equal-share Column children stay inside the parent on an odd row count", () => {
   const cols = [{ title: "A", width: { Flex: 1 } }];
   const rows = [{ cells: [{ spans: [{ text: "r" }] }] }];
   const app = new App(20, 19, { view: () => Column([Table(cols, rows, { id: "t1", bordered: true }), Table(cols, rows, { id: "t2", bordered: true })]) });

@@ -21,7 +21,7 @@ test("INT-1: a click on a List row delivers a raw MouseDown naming the List (onE
   assert.equal(down?.MouseDown.widget, "lst", `events: ${JSON.stringify(seen)}`);
 });
 
-test("INT-2: setOnEvent composes with (or at least does not silently replace) AppOptions.onEvent", { todo: "single slot: the later registration wins and the earlier handler is silently dead" }, () => {
+test("INT-2: setOnEvent composes with (or at least does not silently replace) AppOptions.onEvent", () => {
   const calls: string[] = [];
   const app = new App(40, 6, { view: () => Text("x"), onEvent: () => (calls.push("options"), false) });
   app.setOnEvent(() => (calls.push("setOnEvent"), false));

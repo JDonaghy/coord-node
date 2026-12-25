@@ -77,8 +77,9 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
   const dialogs = createDialogs(ctx, options.dialogs);
   // ---------------------------------------------------------------------------
 
-  // `setOnEvent`/`onEvent` is a single slot (gap PG-10), so the regions' handlers are chained here.
-  // The pipeline key map goes first when no modal is open. Its `g` (jump to top) collides with the
+  // Each region installs its own handler (quadraui#3707: `setOnEvent` is additive, run in registration
+  // order, the first to return true claims the event). The pipeline key map is `AppOptions.onEvent`, so
+  // it goes first, and only when no modal is open. Its `g` (jump to top) collides with the
   // dialogs' `g`-prefix panel chord, so a consumed `g` also arms the chord (`g p`/`g b` still work from
   // the pipeline panel) and any other consumed pipeline key disarms it.
   const onEvent = (event: unknown): boolean => {
@@ -86,7 +87,7 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
       ctx.store.dispatch({ type: "dialogs/chord", prefix: keyName(event) === "g" ? "g" : undefined });
       return true;
     }
-    return dialogs.onEvent(event) || workspaceOnEvent(ctx, event);
+    return false;
   };
   const appOptions = { view, shell, onEvent };
   const app =
@@ -94,6 +95,8 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
       ? new ShellApp(options.width, options.height, appOptions)
       : new ShellApp(appOptions);
   appRef = app;
+  app.setOnEvent(dialogs.onEvent);
+  app.setOnEvent((event) => workspaceOnEvent(ctx, event));
 
   dialogs.attach();
   attachPipeline(ctx);

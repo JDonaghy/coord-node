@@ -126,7 +126,7 @@ test("DLG-5: Tab inside a layout_dialog's Form can leave the Form again (no keyb
 });
 
 // DLG-5b ----------------------------------------------------------------------------------
-test("DLG-5b: every Tab pass through a layout_dialog's Form visits every field", { todo: "after #3692, a re-entry into the Form lands on the last field, so the earlier fields are skipped" }, () => {
+test("DLG-5b: every Tab pass through a layout_dialog's Form visits every field", () => {
   const { app, h } = plainApp();
   const wire = { id: "form", form: { id: "form", fields: [
     { id: "fa", label: { spans: [{ text: "A" }] }, kind: { TextInput: { value: "a" } } },
@@ -199,14 +199,14 @@ test("DLG-8b: a Form field's hint is painted in the TUI (a validation message re
 });
 
 // DLG-9 -----------------------------------------------------------------------------------
-test("DLG-9: a toast is wide enough for (or wraps) its body instead of truncating at the title's width", { todo: "toast width follows the title; the body wraps to it and is cut off with an ellipsis" }, () => {
+test("DLG-9: a toast is wide enough for (or wraps) its body instead of truncating at the title's width", () => {
   const { app, h } = plainApp();
   app.actions.showOverlay("toast", { id: "t", title: "Hi", body: "a fairly long body that needs more than ten columns to read", severity: "Info" }, null);
   h.step();
   assert.ok(h.contains("to read"), "the end of the body should be reachable");
 });
 
-test("DLG-9b: dismissing a toast with its x emits an event so the app can drop its record", { todo: "clicking the toast's x closes it but delivers no event (only a MouseUp with widget null)" }, () => {
+test("DLG-9b: dismissing a toast with its x emits an event so the app can drop its record", () => {
   const events: unknown[] = [];
   const { app, h } = plainApp(events);
   app.actions.showOverlay("toast", { id: "t", title: "Close me", severity: "Info" }, null);
@@ -260,7 +260,7 @@ test("DLG-12: a malformed popover/layout_dialog descriptor throws from the showO
 });
 
 // DLG-13 ----------------------------------------------------------------------------------
-test("DLG-13: the test harness can right-click", { todo: "Harness has click/clickAt/clickText (left only); right-click needs raw dispatch of MouseDown {button: 'Right'}" }, () => {
+test("DLG-13: the test harness can right-click", () => {
   const { h } = plainApp();
   assert.equal(typeof (h as unknown as { rightClickAt?: unknown }).rightClickAt, "function");
 });

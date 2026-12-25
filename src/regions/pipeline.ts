@@ -153,8 +153,8 @@ export function pipelineView(ctx: RegionCtx): Renderable {
 
 /**
  * Installs the focus follow-up for the pipeline panel. Call once. The key map
- * itself is `pipelineOnEvent`, chained from app.ts because `setOnEvent` is a
- * single slot (gap PG-10).
+ * itself is `pipelineOnEvent`, installed as `AppOptions.onEvent` in app.ts
+ * (the other regions add theirs with the additive `setOnEvent`, quadraui#3707).
  */
 export function attachPipeline(ctx: RegionCtx): void {
   // `hasFocus` only PAINTS focus; moving real keyboard focus is an explicit

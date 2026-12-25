@@ -70,7 +70,7 @@ test("PG-4 hasFocus: true gives a TextField keyboard focus (or an autofocus opti
   assert.equal(v, "ab");
 });
 
-test("PG-5 a Table narrower than its fixed columns scrolls horizontally instead of crushing the Flex column", { todo: "no minTotalWidth/hScroll option; Flex column collapses to 1 cell" }, () => {
+test("PG-5 a Table narrower than its fixed columns scrolls horizontally instead of crushing the Flex column", () => {
   const cols = [{ title: "Issue", width: { FixedCells: 8 } }, { title: "Title", width: { Flex: 1 } }, { title: "Section", width: { FixedCells: 12 } }, { title: "Work", width: { FixedCells: 9 } }, { title: "Test", width: { FixedCells: 9 } }];
   const h = harness(mk(40, 4, () => Table(cols, [{ cells: ["#1", "a long title here", "in-progress", "done", "-"].map(T) }], { id: "t", minTotalWidth: 90 } as never)));
   assert.ok(h.contains("a long"), h.screen());

@@ -35,14 +35,14 @@ test("WS-1: a raw tab_bar's declared is_active is ignored once it equals its mou
   assert.ok(h.screenLines()[0]!.includes("[cc×]"), `expected cc active, got: ${h.screenLines()[0]}`);
 });
 
-test("WS-2: the Tabs helper forwards scroll_offset / focused_index that the layout wire already carries", { todo: "WS-2" }, () => {
+test("WS-2: the Tabs helper forwards scroll_offset / focused_index that the layout wire already carries", () => {
   const node = Tabs([Tab(Text("x"), { title: "a" })], { scrollOffset: 1, focusedIndex: 0 } as never);
   const wire = node.build("t", { tabs: [{}] }) as { tabs: Record<string, unknown> };
   assert.equal(wire.tabs.scroll_offset, 1);
   assert.equal(wire.tabs.focused_index, 0);
 });
 
-test("WS-3: a right or middle click on a tab reports which tab (no ContextMenuRequested / hit index for TabBar)", { todo: "WS-3" }, () => {
+test("WS-3: a right or middle click on a tab reports which tab (no ContextMenuRequested / hit index for TabBar)", () => {
   const seen: unknown[] = [];
   const view = () => Tabs(["aa", "bb", "cc"].map((t, i) => Tab(Text("c" + i), { title: t, id: "t" + i, closable: true })), { id: "tabs", onContextMenu: (i: number) => seen.push(["menu", i]) } as never);
   const h = harness(new App(40, 4, { view, onEvent: (e) => { seen.push(e); } }));
@@ -52,7 +52,7 @@ test("WS-3: a right or middle click on a tab reports which tab (no ContextMenuRe
   assert.ok(JSON.stringify(seen).includes('["menu",1]') || /"(tab_?)?index":1/.test(JSON.stringify(seen)), `no event named tab 1: ${JSON.stringify(seen).slice(0, 300)}`);
 });
 
-test("WS-4: an overflowing tab strip shows scroll arrows or exposes its scroll offset", { todo: "WS-4" }, () => {
+test("WS-4: an overflowing tab strip shows scroll arrows or exposes its scroll offset", () => {
   const labels = ["#101 Fix login race", "#102 Auth token refresh", "#103 Race condition", "#104 Flaky CI on macOS", "#105 Memory leak in watch"];
   const h = harness(new App(50, 4, { view: () => Column([rawTabBar("bar", labels, (i) => i === 4), Text("BODY")]) }));
   const row = h.screenLines()[0]!;
@@ -114,7 +114,7 @@ test("WS-10: Tabs sized content still paints its strip (it collapses to zero row
   assert.ok(h.contains("a×") || h.contains("a "), `strip not painted:\n${h.screen()}`);
 });
 
-test("WS-11: the test harness can send right-click, middle-click and double-click at a cell", { todo: "WS-11" }, () => {
+test("WS-11: the test harness can send right-click, middle-click and double-click at a cell", () => {
   const h = harness(new App(20, 4, { view: () => Text("x") })) as unknown as Record<string, unknown>;
   for (const m of ["rightClickAt", "middleClickAt", "doubleClickAt"]) assert.equal(typeof h[m], "function", `${m} missing`);
 });
