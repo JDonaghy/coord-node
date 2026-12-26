@@ -147,7 +147,7 @@ test("DLG-5b: every Tab pass through a layout_dialog's Form visits every field",
 });
 
 // DLG-6 -----------------------------------------------------------------------------------
-test("DLG-6: dismissing a context menu by outside click and by Escape emits the same single event", { todo: "outside click also emits a stray {Palette:['qui-context-menu','Closed']}" }, () => {
+test("DLG-6: dismissing a context menu by outside click and by Escape emits the same single event", () => {
   const events: unknown[] = [];
   const { app, h } = plainApp(events);
   app.actions.showOverlay("context_menu", { items: [{ id: "a", label: { spans: [{ text: "Item" }] } }] }, { x: 10, y: 5 });
@@ -238,7 +238,7 @@ test("DLG-10: viewport size is readable from inside an event handler (to centre 
 });
 
 // DLG-11 ----------------------------------------------------------------------------------
-test("DLG-11: keys a message_dialog does not use (e.g. 'n' for defer) reach the app or a button has a mnemonic", { todo: "DialogButton has no mnemonic and unmapped keys are swallowed with no event" }, () => {
+test("DLG-11: keys a message_dialog does not use (e.g. 'n' for defer) reach the app or a button has a mnemonic", () => {
   const events: unknown[] = [];
   const { app, h } = plainApp(events);
   app.actions.showOverlay("message_dialog", { title: "Offer", body: "Start review?", buttons: [{ id: "defer", label: "Defer (n)", is_cancel: true }, { id: "go", label: "Start", is_default: true }] }, null);

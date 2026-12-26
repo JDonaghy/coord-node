@@ -104,7 +104,7 @@ test("WS-8: focus-scoped KeyPressed encodes the key identically for every widget
   assert.equal(names.tabs, names.doc, `TabBar -> ${names.tabs}, TextDisplay -> ${names.doc}`);
 });
 
-test("WS-9: a raw tab_bar sized Content measures one text row on a cell grid (it measures 3)", { todo: "WS-9" }, () => {
+test("WS-9: a raw tab_bar sized Content measures one text row on a cell grid (it measures 3)", () => {
   const h = harness(new App(40, 8, { view: () => Column([rawTabBar("bar", ["a"], () => true, {}, { size: "Content" }), Text("BODY")]) }));
   assert.equal(h.screenLines().findIndex((l) => l.includes("BODY")), 1);
 });

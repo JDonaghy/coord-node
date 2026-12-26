@@ -94,7 +94,7 @@ test("PG-7b harness: selectedRow of a windowed Table resolves the absolute selec
   assert.equal(h.find({ id: "t" }).selectedRow?.text, "r105");
 });
 
-test("PG-8 a focused, un-bordered Table does not paint its focus ring over its own header/cells", { todo: "the ring is drawn on the outermost cells even with bordered: false" }, () => {
+test("PG-8 a focused, un-bordered Table does not paint its focus ring over its own header/cells", () => {
   const rows = [{ cells: [T("row0"), T("x")] }];
   const cols = [{ title: "Name", width: { Flex: 1 } }, { title: "Val", width: { FixedCells: 5 } }];
   const h = harness(mk(24, 7, () => Table(cols, rows, { id: "t", hasFocus: true })));

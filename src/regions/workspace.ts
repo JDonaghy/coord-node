@@ -89,8 +89,8 @@ function tabStrip(ctx: RegionCtx, scope: ScopeName, idx: number, pane: Pane, spl
       on_context_menu: (i: unknown, position: unknown) => openTabMenu(ctx, scope, idx, Number(i), position as { x: number; y: number }),
     },
     children: {},
-    // One row on a cell grid; see gap WS-9 for why this is a fixed pixel size.
-    layout: { size: { Fixed: 16 } },
+    // One row on a cell grid (quadraui#3683 fixed the measure; it used to need a fixed pixel size, gap WS-9).
+    layout: { size: "Content" },
     build: (nodeId: string) => ({
       id: nodeId,
       tab_bar: {
