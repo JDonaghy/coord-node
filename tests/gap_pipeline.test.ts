@@ -63,7 +63,7 @@ test("PG-3b TreeTable windowing covers leaves, not just top-level nodes", { todo
   assert.ok(cost(10000) < cost(100) * 5 + 2, "frame cost should not grow with the number of children");
 });
 
-test("PG-4 autoFocus: true gives a TextField keyboard focus (hasFocus alone still only paints)", { todo: "autoFocus (#3673) works live (verified in a pty: typed "abc" -> "abc"), but the headless harness drops the first key: type(\"abc\") yields \"bc\", and a warm-up screen() does not help. Harness-only; needs a way to settle the first frame before typing." }, () => {
+test("PG-4 autoFocus: true gives a TextField keyboard focus (hasFocus alone still only paints)", { todo: "autoFocus (#3673) works live (verified in a pty: typed \"abc\" -> \"abc\"), but the headless harness drops the first key: type(\"abc\") yields \"bc\", and a warm-up screen() does not help. Harness-only; needs a way to settle the first frame before typing." }, () => {
   let v = "";
   const h = harness(mk(40, 5, () => TextField(v, { id: "f", autoFocus: true, onChange: (s: string) => (v = s) })));
   h.type("ab");
