@@ -66,7 +66,7 @@ test("LV-4 Table size:'content' reserves header + every data row", () => { // fi
   h.assertText("row0", "row1");
 });
 
-test("LV-5 wrapped Text in a Column is clipped to its rect (does not paint over the status bar)", { todo: "wrapped lines overflow the rect bottom onto the next widget" }, () => {
+test("LV-5 wrapped Text in a Column is clipped to its rect (does not paint over the status bar)", () => {
   const bar = " STATUSBAR_ROW_0123456789ABCDEFGHIJ ";
   const app = new ShellApp(40, 6, {
     view: () => Column([Text("undefined: not implemented yet and then some more words to wrap around the pane")]),

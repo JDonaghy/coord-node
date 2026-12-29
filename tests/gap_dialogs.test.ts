@@ -56,7 +56,7 @@ test("DLG-2: the first Tab inside a layout_dialog reaches its content, and a foc
 });
 
 // DLG-3 -----------------------------------------------------------------------------------
-test("DLG-3: an overlay opened later paints above an earlier one (context menu over a popover)", { todo: "overlay z-order is fixed by kind: context menu is lowest, one modal dialog slot shared" }, () => {
+test("DLG-3: an overlay opened later paints above an earlier one (context menu over a popover)", () => {
   const { app, h } = plainApp();
   const palette = { id: "p", palette: { id: "p", title: "Pal", query: "", selected_idx: 0, items: [{ text: { spans: [{ text: "row" }] } }] } };
   app.actions.showOverlay("popover", { float: { id: "p", focusable: true, border: false, anchor: { margin: 0, preferred: "Bottom", rect: { x: 5, y: 2, width: 40, height: 1 } } }, content: palette }, { width: 40, height: 8 });
@@ -66,7 +66,7 @@ test("DLG-3: an overlay opened later paints above an earlier one (context menu o
   assert.ok(h.contains("MENU-ITEM-A"), "the later context menu should be visible above the palette");
 });
 
-test("DLG-3b: a confirm opened over a layout_dialog leaves the layout_dialog underneath", { todo: "message_dialog and layout_dialog share one modal slot, the second replaces the first (documented for showDialog too: runtime.ts \"single-dialog-at-a-time slot\")" }, () => {
+test("DLG-3b: a confirm opened over a layout_dialog leaves the layout_dialog underneath", () => {
   const { app, h } = plainApp();
   app.actions.showOverlay("layout_dialog", { dialog: dialog(), content: { id: "t", text_display: { id: "t", lines: [{ spans: [{ text: "FORM-DIALOG-BODY" }] }] } } }, { width: 40, height: 5 });
   h.step();
@@ -219,14 +219,14 @@ test("DLG-9b: dismissing a toast with its x emits an event so the app can drop i
 });
 
 // DLG-10 ----------------------------------------------------------------------------------
-test("DLG-10: viewport size is readable from inside an event handler (to centre an overlay)", { todo: "qui.viewport() throws a native borrow error mid-dispatch; QuiAppActions has no viewport" }, () => {
+test("DLG-10: viewport size is readable from inside an event handler (to centre an overlay)", () => {
   let error: unknown;
   const app = new App(40, 5, {
     view: () => Text("x"),
     quitKeys: false,
     onEvent: () => {
       try {
-        app.qui.viewport();
+        app.actions.viewport();
       } catch (err) {
         error = err;
       }

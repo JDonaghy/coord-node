@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { App, Column, List, Text } from "@quadraui/node/app";
 import { harness } from "@quadraui/node/testing";
 
-test("INT-1: a click on a List row delivers a raw MouseDown naming the List (onEvent can attribute the click)", { todo: "a List consumes MouseDown; only FocusChanged / List SelectionChanged / MouseUp reach onEvent" }, () => {
+test("INT-1: a click on a List row delivers a raw MouseDown naming the List (onEvent can attribute the click)", { todo: "by design since #3706 (docs only): a widget's semantic click/key replaces the raw event, so a List click reaches onEvent as SelectionChanged, not MouseDown. Rewrite against that contract or drop." }, () => {
   const seen: unknown[] = [];
   const app = new App(40, 6, { view: () => Column([List([{ text: { spans: [{ text: "row a" }] } }, { text: { spans: [{ text: "row b" }] } }], { id: "lst" }), Text("x")]),
     onEvent: (e: unknown) => {

@@ -63,9 +63,9 @@ test("PG-3b TreeTable windowing covers leaves, not just top-level nodes", { todo
   assert.ok(cost(10000) < cost(100) * 5 + 2, "frame cost should not grow with the number of children");
 });
 
-test("PG-4 hasFocus: true gives a TextField keyboard focus (or an autofocus option exists)", { todo: "hasFocus only paints; typing goes nowhere until setFocus/click/Tab" }, () => {
+test("PG-4 autoFocus: true gives a TextField keyboard focus (hasFocus alone still only paints)", { todo: "autoFocus (#3673) moves focus but the first keystroke is lost headless: type(\"abc\") yields \"bc\"; a warm-up screen() does not help (focus lands during the first key's dispatch). Unverified live." }, () => {
   let v = "";
-  const h = harness(mk(40, 5, () => TextField(v, { id: "f", hasFocus: true, onChange: (s: string) => (v = s) })));
+  const h = harness(mk(40, 5, () => TextField(v, { id: "f", autoFocus: true, onChange: (s: string) => (v = s) })));
   h.type("ab");
   assert.equal(v, "ab");
 });
