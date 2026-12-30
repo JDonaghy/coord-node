@@ -17,7 +17,7 @@ test("QG-1 the pinned quadraui-node ships an opt-in native build script", () => 
   assert.ok(pkg.scripts?.["build:native"], "build:native script");
 });
 
-test("QG-3 shell config `title` is painted when has_title_bar is set", { todo: "title bar renders blank" }, () => {
+test("QG-3 shell config `title` is painted when has_title_bar is set", () => {
   const app = new ShellApp(60, 8, {
     view: () => Text("main"),
     shell: { config: { has_title_bar: true, title: "coord-node-title", panels: [{ id: "p:a", icon: "A", tooltip: "A", title: "A" }] } },

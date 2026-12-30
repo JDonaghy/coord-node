@@ -66,7 +66,7 @@ test("WS-5: the test harness reports a raw tab_bar's tab titles", { todo: "WS-5"
   assert.deepEqual(h.find({ id: "bar" }).tabs.map((t) => t.title), ["aa", "bb"]);
 });
 
-test("WS-6: Split reports a finished divider drag through a callback option", { todo: "WS-6" }, () => {
+test("WS-6: Split reports a finished divider drag through a callback option", () => {
   const seen: number[] = [];
   const h = harness(new App(40, 4, { view: () => Split(Text("L"), Text("R"), { id: "sp", onResize: (r: number) => seen.push(r) } as never) }));
   h.find({ id: "sp" }).dragDivider(0.25);
@@ -109,7 +109,7 @@ test("WS-9: a raw tab_bar sized Content measures one text row on a cell grid (it
   assert.equal(h.screenLines().findIndex((l) => l.includes("BODY")), 1);
 });
 
-test("WS-10: Tabs sized content still paints its strip (it collapses to zero rows)", { todo: "WS-10" }, () => {
+test("WS-10: Tabs sized content still paints its strip (it collapses to zero rows)", () => {
   const h = harness(new App(40, 8, { view: () => Column([Tabs([Tab(Text("body-of-a"), { title: "a" })], { size: "content" }), Text("BODY")]) }));
   assert.ok(h.contains("a×") || h.contains("a "), `strip not painted:\n${h.screen()}`);
 });
@@ -130,7 +130,7 @@ test("WS-13: the pane divider glyph is configurable (coord-tui paints a double b
   assert.ok(h.contains("║"), h.screen());
 });
 
-test("WS-14: SplitTree (a layout node kind the wire accepts) has an app-layer constructor", { todo: "WS-14" }, async () => {
+test("WS-14: SplitTree (a layout node kind the wire accepts) has an app-layer constructor", async () => {
   const app = (await import("@quadraui/node/app")) as Record<string, unknown>;
   assert.equal(typeof app.SplitTree, "function", "only Split exists; db_client_app.ts hand-builds the split_tree node");
 });

@@ -249,7 +249,7 @@ test("DLG-11: keys a message_dialog does not use (e.g. 'n' for defer) reach the 
 });
 
 // DLG-12 ----------------------------------------------------------------------------------
-test("DLG-12: a malformed popover/layout_dialog descriptor throws from the showOverlay call", { todo: "validation is deferred; the error surfaces from a later, unrelated step()" }, () => {
+test("DLG-12: a malformed popover/layout_dialog descriptor throws from the showOverlay call", () => {
   const { app, h } = plainApp();
   assert.throws(() => app.actions.showOverlay("popover", { float: { id: "p" }, content: { id: "x", text_display: { id: "x", lines: [] } } }, { width: 10, height: 3 }));
   try {
