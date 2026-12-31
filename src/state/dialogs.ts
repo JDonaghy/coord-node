@@ -18,7 +18,8 @@ export interface Toast {
 /** What a context menu was opened on; carried so an activated item knows its subject. */
 export type ContextTarget =
   | { kind: "board-row"; repo: string; issue: number }
-  | { kind: "machine"; name: string };
+  | { kind: "machine"; name: string }
+  | { kind: "queue-row"; repo: string; issue: number };
 
 export interface MenuItemDef {
   /** Absent = separator. */

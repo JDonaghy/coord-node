@@ -21,7 +21,7 @@ import type { Scheduler } from "../core/scheduler.ts";
 import { parseQuietHours, topModal, validateHandoff } from "../state/dialogs.ts";
 import type { ContextTarget, HandoffStage, Modal, ToastSeverity } from "../state/dialogs.ts";
 import type { RegionCtx } from "./context.ts";
-import { boardRowMenu, machineMenu } from "./dialogs_menus.ts";
+import { boardRowMenu, machineMenu, queueRowMenu } from "./dialogs_menus.ts";
 import { buildOverlay, dismissId, IDS, isLayoutDialog, layoutDialogContent, layoutDialogSpec, paletteRows } from "./dialogs_view.ts";
 import type { LayoutDialogHandlers, NativeKind, Overlay } from "./dialogs_view.ts";
 import { issuesByRepo } from "./sidebar.ts";
@@ -151,7 +151,12 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
     openCommandPalette: () => push({ kind: "palette", mode: "commands", query: "", selected: 0 }),
     openContextMenu(target, at) {
       const board = store.getState().board.data;
-      const items = target.kind === "board-row" ? boardRowMenu(board, target.repo, target.issue) : machineMenu(target.name);
+      const items =
+        target.kind === "board-row"
+          ? boardRowMenu(board, target.repo, target.issue)
+          : target.kind === "queue-row"
+            ? queueRowMenu(board, target.repo, target.issue)
+            : machineMenu(target.name);
       push({ kind: "context-menu", target, items, at });
     },
   };
@@ -276,6 +281,23 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
   };
 
   const activateMenuItem = (target: ContextTarget, id: string): void => {
+    if (target.kind === "queue-row") {
+      const { repo, issue } = target;
+      switch (id) {
+        case "queue-remove":
+          return submit({ verb: "drive-queue-remove", repo, issue });
+        case "queue-unblock": {
+          // No `drive-queue reset` exists: a fresh row is `waiting` with attempts=0 and no `after`, so remove + re-add
+          // is the reset. The machine pin is operator intent (not run state) and is kept.
+          const machine = store.getState().board.data?.drive_queue.find((q) => q.repo_name === repo && q.issue_number === issue)?.machine;
+          submit({ verb: "drive-queue-remove", repo, issue });
+          return submit({ verb: "drive-queue-add", repo, issue, ...(machine ? { args: { machine } } : {}) });
+        }
+        case "copy-issue-number":
+          return copy(`#${issue}`);
+      }
+      return;
+    }
     if (target.kind === "board-row") {
       const { repo, issue } = target;
       switch (id) {

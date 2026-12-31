@@ -19,6 +19,8 @@ import { initialMachines, reduceMachines } from "./state/machines.ts";
 import type { MachinesEvent, MachinesState } from "./state/machines.ts";
 import { initialPipeline, reducePipeline } from "./state/pipeline.ts";
 import type { PipelineEvent, PipelineState } from "./state/pipeline.ts";
+import { initialQueue, reduceQueue } from "./state/queue.ts";
+import type { QueueEvent, QueueState } from "./state/queue.ts";
 import { initialShell, reduceShell } from "./state/shell.ts";
 import type { ShellEvent, ShellState } from "./state/shell.ts";
 import { initialSidebar, reduceSidebar } from "./state/sidebar.ts";
@@ -38,6 +40,7 @@ export type AppEvent =
   | WorkspaceEvent
   | DialogsEvent
   | MachinesEvent
+  | QueueEvent
   | StatusBarEvent;
 
 // --- slice registry (2/3): state -------------------------------------------
@@ -50,6 +53,7 @@ export interface AppState {
   workspace: WorkspaceState;
   dialogs: DialogsState;
   machines: MachinesState;
+  queue: QueueState;
   statusBar: StatusBarState;
 }
 
@@ -64,6 +68,7 @@ export function initialState(): AppState {
     workspace: initialWorkspace,
     dialogs: initialDialogs,
     machines: initialMachines,
+    queue: initialQueue,
     statusBar: initialStatusBar,
   };
 }
@@ -78,6 +83,7 @@ export function reduce(s: AppState, e: AppEvent): AppState {
     workspace: reduceWorkspace(s.workspace, e),
     dialogs: reduceDialogs(s.dialogs, e),
     machines: reduceMachines(s.machines, e),
+    queue: reduceQueue(s.queue, e),
     statusBar: reduceStatusBar(s.statusBar, e),
   };
   const same = (Object.keys(next) as (keyof AppState)[]).every((k) => next[k] === s[k]);

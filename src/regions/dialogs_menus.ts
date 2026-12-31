@@ -69,3 +69,14 @@ export function machineMenu(machine: string): MenuItemDef[] {
     { id: "copy-machine-name", label: "Copy machine name" },
   ];
 }
+
+/** Context menu for a Queue row. Unblock is offered only for a `blocked` entry (remove + re-add is the daemon's reset). */
+export function queueRowMenu(board: BoardPayload | undefined, repo: string, issue: number): MenuItemDef[] {
+  const entry = (board?.drive_queue ?? []).find((q) => q.repo_name === repo && q.issue_number === issue);
+  const items: MenuItemDef[] = [];
+  if (entry?.state === "blocked") items.push({ id: "queue-unblock", label: "Unblock (remove + re-add)" });
+  items.push({ id: "queue-remove", label: "Remove from queue" });
+  items.push(SEPARATOR);
+  items.push({ id: "copy-issue-number", label: `Copy issue #${issue}` });
+  return items;
+}

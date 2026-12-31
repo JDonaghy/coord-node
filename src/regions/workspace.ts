@@ -20,6 +20,7 @@ import { ACTIVITY_PANELS } from "./sidebar.ts";
 import type { RegionCtx } from "./context.ts";
 import { issueDetailView } from "./detail.ts";
 import { machinesView } from "./machines.ts";
+import { queueView } from "./queue.ts";
 import { pipelineView } from "./pipeline.ts";
 
 /** Storage key for the persisted tab sets (file-backed storage maps it to `tabs.json`). */
@@ -131,6 +132,8 @@ export function mainView(ctx: RegionCtx): Renderable {
       return pipelineView(ctx);
     case "panel:machines":
       return machinesView(ctx);
+    case "panel:queue":
+      return queueView(ctx);
     default: {
       const title = ACTIVITY_PANELS.find((p) => p.id === shell.activePanel)?.title ?? shell.activePanel;
       return Column([Text(` ${title}: not implemented yet`)]);
