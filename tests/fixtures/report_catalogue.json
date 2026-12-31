@@ -1,0 +1,200 @@
+{
+ "reports": [
+  {
+   "id": "issue-activity",
+   "title": "Issue Activity",
+   "group": "Activity",
+   "description": "What moved in this window and where it ended up, one row per issue.",
+   "params": [
+    {
+     "id": "since",
+     "label": "Time range",
+     "kind": "choice",
+     "choices": [
+      "1h",
+      "24h",
+      "7d",
+      "30d"
+     ],
+     "default": "24h",
+     "help": "How far back the window reaches. Presets, or any duration (e.g. 13h).",
+     "free_form": true
+    },
+    {
+     "id": "until",
+     "label": "Window end",
+     "kind": "text",
+     "choices": [],
+     "default": "",
+     "help": "Epoch seconds or ISO-8601. Empty means now.",
+     "free_form": false
+    },
+    {
+     "id": "repo",
+     "label": "Repo",
+     "kind": "text",
+     "choices": [],
+     "default": "",
+     "help": "Restrict to one repo by name. Empty means all repos.",
+     "free_form": false
+    }
+   ],
+   "row_identity": {
+    "repo_column": "repo",
+    "issue_column": "issue"
+   }
+  },
+  {
+   "id": "completed",
+   "title": "Completed",
+   "group": "Activity",
+   "description": "Issues that merged in the window.",
+   "params": [
+    {
+     "id": "since",
+     "label": "Time range",
+     "kind": "choice",
+     "choices": [
+      "1h",
+      "24h",
+      "7d",
+      "30d"
+     ],
+     "default": "24h",
+     "help": "How far back the window reaches. Presets, or any duration (e.g. 13h).",
+     "free_form": true
+    },
+    {
+     "id": "until",
+     "label": "Window end",
+     "kind": "text",
+     "choices": [],
+     "default": "",
+     "help": "Epoch seconds or ISO-8601. Empty means now.",
+     "free_form": false
+    },
+    {
+     "id": "repo",
+     "label": "Repo",
+     "kind": "text",
+     "choices": [],
+     "default": "",
+     "help": "Restrict to one repo by name. Empty means all repos.",
+     "free_form": false
+    }
+   ],
+   "row_identity": {
+    "repo_column": "repo",
+    "issue_column": "issue"
+   }
+  },
+  {
+   "id": "drive-queue-status",
+   "title": "Drive Queue Status",
+   "group": "Queue",
+   "description": "Every drive-queue row with its state and last reason.",
+   "params": [
+    {
+     "id": "repo",
+     "label": "Repo",
+     "kind": "text",
+     "choices": [],
+     "default": "",
+     "help": "Restrict to one repo by name. Empty means all repos.",
+     "free_form": false
+    }
+   ],
+   "row_identity": {
+    "repo_column": "repo",
+    "issue_column": "issue"
+   }
+  },
+  {
+   "id": "queue-outcomes",
+   "title": "Queue Outcomes",
+   "group": "Queue",
+   "description": "How queued issues ended: merged, parked, blocked.",
+   "params": [
+    {
+     "id": "since",
+     "label": "Time range",
+     "kind": "choice",
+     "choices": [
+      "1h",
+      "24h",
+      "7d",
+      "30d"
+     ],
+     "default": "24h",
+     "help": "How far back the window reaches. Presets, or any duration (e.g. 13h).",
+     "free_form": true
+    },
+    {
+     "id": "repo",
+     "label": "Repo",
+     "kind": "text",
+     "choices": [],
+     "default": "",
+     "help": "Restrict to one repo by name. Empty means all repos.",
+     "free_form": false
+    }
+   ],
+   "row_identity": null
+  },
+  {
+   "id": "usage",
+   "title": "Usage",
+   "description": "Cost and tokens grouped by repo or machine.",
+   "params": [
+    {
+     "id": "since",
+     "label": "Time range",
+     "kind": "choice",
+     "choices": [
+      "1h",
+      "24h",
+      "7d",
+      "30d"
+     ],
+     "default": "24h",
+     "help": "How far back the window reaches. Presets, or any duration (e.g. 13h).",
+     "free_form": true
+    },
+    {
+     "id": "group_by",
+     "label": "Group by",
+     "kind": "choice",
+     "choices": [
+      "repo",
+      "machine"
+     ],
+     "default": "repo",
+     "help": "What each row sums over.",
+     "free_form": false
+    }
+   ],
+   "row_identity": null
+  },
+  {
+   "id": "trend",
+   "title": "Trend",
+   "description": "Merged issues per day.",
+   "params": [
+    {
+     "id": "range",
+     "label": "Range",
+     "kind": "choice",
+     "choices": [
+      "7d",
+      "30d",
+      "90d"
+     ],
+     "default": "30d",
+     "help": "Window length.",
+     "free_form": false
+    }
+   ],
+   "row_identity": null
+  }
+ ]
+}

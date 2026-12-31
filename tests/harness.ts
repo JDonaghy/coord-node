@@ -1,3 +1,4 @@
+import type { ReportHost } from "../src/core/report_types.ts";
 import { harness } from "@quadraui/node/testing";
 import type { Harness } from "@quadraui/node/testing";
 import { createApp } from "../src/app.ts";
@@ -15,6 +16,8 @@ export interface BootOptions {
   height?: number;
   /** Board to show: the bundled fixture by default, `null` to leave the board in its loading state. */
   board?: BoardPayload | null;
+  /** The report engine; default none (the Reports panel then says it needs a board service). */
+  reports?: ReportHost;
 }
 
 export interface Booted {
@@ -32,7 +35,7 @@ export function loadFixtureBoard(): BoardPayload {
 export function boot(options: BootOptions = {}): Booted {
   const commands = new MockCommandHost();
   const storage = new MemoryStorage();
-  const coord = createApp({ width: options.width ?? 120, height: options.height ?? 30, commands, storage });
+  const coord = createApp({ width: options.width ?? 120, height: options.height ?? 30, commands, storage, ...(options.reports === undefined ? {} : { reports: options.reports }) });
   const board = options.board === undefined ? loadFixtureBoard() : options.board;
   if (board !== null) coord.store.dispatch({ type: "board/loaded", payload: board, at: 0 });
   return { h: harness(coord.app), coord, commands, storage };

@@ -9,10 +9,13 @@ import type { ShellConfigDescriptor } from "@quadraui/node/wire";
 import { keyName, progress } from "@quadraui/node/app/runtime";
 import { MemoryStorage, MockCommandHost } from "./core/ports.ts";
 import type { CommandHost, Storage } from "./core/ports.ts";
+import { noReportHost } from "./core/report_types.ts";
+import type { ReportHost } from "./core/report_types.ts";
 import { createDialogs } from "./regions/dialogs.ts";
 import type { Dialogs, DialogsOptions } from "./regions/dialogs.ts";
 import type { RegionCtx } from "./regions/context.ts";
 import { attachPipeline, pipelineOnEvent } from "./regions/pipeline.ts";
+import { attachReports } from "./regions/reports.ts";
 import { handleShellEvent, sidebarView, wireBottomItems, wirePanels } from "./regions/sidebar.ts";
 import { statusBarView } from "./regions/status_bar.ts";
 import { attachWorkspace, mainView, workspaceOnEvent } from "./regions/workspace.ts";
@@ -25,6 +28,8 @@ export interface CreateAppOptions {
   height?: number;
   store?: AppStore;
   commands?: CommandHost;
+  /** The report engine; default: none configured. */
+  reports?: ReportHost;
   storage?: Storage;
   /** Pixel hosts (native window) need different chrome sizing than the terminal. */
   title?: string;
@@ -62,6 +67,7 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
     store,
     commands: options.commands ?? new MockCommandHost(),
     storage: options.storage ?? new MemoryStorage(),
+    reports: options.reports ?? noReportHost,
     app: () => {
       if (appRef === undefined) throw new Error("app not constructed yet");
       return appRef;
@@ -108,6 +114,7 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
   dialogs.attach();
   attachPipeline(ctx);
   attachWorkspace(ctx);
+  attachReports(ctx);
   // Store changes made outside an input event (board polling) must wake a live
   // session so it re-renders; `progress` is quadraui's sanctioned coalescing wake.
   const wake = progress(app.qui.waker(), () => undefined);

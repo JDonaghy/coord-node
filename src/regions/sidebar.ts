@@ -12,6 +12,7 @@ import type { TreeRow } from "@quadraui/node/wire";
 import type { BoardIssue } from "../core/types.ts";
 import { plain } from "../ui.ts";
 import type { RegionCtx } from "./context.ts";
+import { reportsSidebar } from "./reports.ts";
 
 export interface PanelSpec {
   id: string;
@@ -125,5 +126,6 @@ export function sidebarView(ctx: RegionCtx): Renderable {
     if (board.data === undefined) return Column([Text(board.status === "error" ? " (no board data)" : " Loading board...")]);
     return boardTree(ctx);
   }
+  if (shell.activePanel === "panel:reports") return reportsSidebar(ctx);
   return Column([Text(" (no sidebar content yet)")]);
 }

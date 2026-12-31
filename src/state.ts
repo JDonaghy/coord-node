@@ -21,6 +21,8 @@ import { initialPipeline, reducePipeline } from "./state/pipeline.ts";
 import type { PipelineEvent, PipelineState } from "./state/pipeline.ts";
 import { initialQueue, reduceQueue } from "./state/queue.ts";
 import type { QueueEvent, QueueState } from "./state/queue.ts";
+import { initialReports, reduceReports } from "./state/reports.ts";
+import type { ReportsEvent, ReportsState } from "./state/reports.ts";
 import { initialShell, reduceShell } from "./state/shell.ts";
 import type { ShellEvent, ShellState } from "./state/shell.ts";
 import { initialSidebar, reduceSidebar } from "./state/sidebar.ts";
@@ -41,6 +43,7 @@ export type AppEvent =
   | DialogsEvent
   | MachinesEvent
   | QueueEvent
+  | ReportsEvent
   | StatusBarEvent;
 
 // --- slice registry (2/3): state -------------------------------------------
@@ -54,6 +57,7 @@ export interface AppState {
   dialogs: DialogsState;
   machines: MachinesState;
   queue: QueueState;
+  reports: ReportsState;
   statusBar: StatusBarState;
 }
 
@@ -69,6 +73,7 @@ export function initialState(): AppState {
     dialogs: initialDialogs,
     machines: initialMachines,
     queue: initialQueue,
+    reports: initialReports,
     statusBar: initialStatusBar,
   };
 }
@@ -84,6 +89,7 @@ export function reduce(s: AppState, e: AppEvent): AppState {
     dialogs: reduceDialogs(s.dialogs, e),
     machines: reduceMachines(s.machines, e),
     queue: reduceQueue(s.queue, e),
+    reports: reduceReports(s.reports, e),
     statusBar: reduceStatusBar(s.statusBar, e),
   };
   const same = (Object.keys(next) as (keyof AppState)[]).every((k) => next[k] === s[k]);

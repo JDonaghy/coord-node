@@ -1,0 +1,368 @@
+{
+ "issue-activity": {
+  "report_id": "issue-activity",
+  "generated_at": 1000004600.0,
+  "window": [
+   999914600.0,
+   1000004600.0
+  ],
+  "columns": [
+   "repo",
+   "issue",
+   "title",
+   "started_at",
+   "machines",
+   "fix_iterations",
+   "outcome"
+  ],
+  "column_meta": [
+   {
+    "id": "repo",
+    "label": "Repo",
+    "kind": "text",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "issue",
+    "label": "Issue",
+    "kind": "int",
+    "align": "right",
+    "weight": 0.6
+   },
+   {
+    "id": "title",
+    "label": "Title",
+    "kind": "text",
+    "align": "left",
+    "weight": 3.0
+   },
+   {
+    "id": "started_at",
+    "label": "Started",
+    "kind": "timestamp",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "machines",
+    "label": "Machines",
+    "kind": "list",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "fix_iterations",
+    "label": "Fixes",
+    "kind": "int",
+    "align": "right",
+    "weight": 1.0
+   },
+   {
+    "id": "outcome",
+    "label": "Outcome",
+    "kind": "enum",
+    "align": "left",
+    "weight": 1.0
+   }
+  ],
+  "rows": [
+   {
+    "repo": "claude-coordinator",
+    "issue": 748,
+    "title": "seam: golden /board fixture + CI round-trip parse test",
+    "started_at": 1000001000.0,
+    "machines": [
+     "dellserver",
+     "precision"
+    ],
+    "fix_iterations": 2,
+    "outcome": "merged"
+   },
+   {
+    "repo": "claude-coordinator",
+    "issue": 750,
+    "title": "drive-queue: unblock a parked entry",
+    "started_at": 1000001600.0,
+    "machines": [
+     "dellserver"
+    ],
+    "fix_iterations": 0,
+    "outcome": "parked"
+   },
+   {
+    "repo": "quadraui",
+    "issue": 3749,
+    "title": "harness: activity-bar items addressable",
+    "started_at": 999993800.0,
+    "machines": [],
+    "fix_iterations": 3,
+    "outcome": "merged"
+   }
+  ],
+  "notes": [
+   "window is capped at 30 days"
+  ],
+  "totals": null
+ },
+ "completed": {
+  "report_id": "completed",
+  "generated_at": 1000004600.0,
+  "window": [
+   999914600.0,
+   1000004600.0
+  ],
+  "columns": [
+   "repo",
+   "issue",
+   "title",
+   "merged_at"
+  ],
+  "column_meta": [
+   {
+    "id": "repo",
+    "label": "Repo",
+    "kind": "text",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "issue",
+    "label": "Issue",
+    "kind": "int",
+    "align": "right",
+    "weight": 0.6
+   },
+   {
+    "id": "title",
+    "label": "Title",
+    "kind": "text",
+    "align": "left",
+    "weight": 3.0
+   },
+   {
+    "id": "merged_at",
+    "label": "Merged",
+    "kind": "timestamp",
+    "align": "left",
+    "weight": 1.0
+   }
+  ],
+  "rows": [
+   {
+    "repo": "claude-coordinator",
+    "issue": 748,
+    "title": "seam: golden /board fixture + CI round-trip parse test",
+    "merged_at": 1000002800.0
+   },
+   {
+    "repo": "quadraui",
+    "issue": 3749,
+    "title": "harness: activity-bar items addressable",
+    "merged_at": 999995600.0
+   }
+  ],
+  "notes": [],
+  "totals": null
+ },
+ "drive-queue-status": {
+  "report_id": "drive-queue-status",
+  "generated_at": 1000004600.0,
+  "window": [
+   999914600.0,
+   1000004600.0
+  ],
+  "columns": [
+   "repo",
+   "issue",
+   "state",
+   "last_reason"
+  ],
+  "column_meta": [
+   {
+    "id": "repo",
+    "label": "Repo",
+    "kind": "text",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "issue",
+    "label": "Issue",
+    "kind": "int",
+    "align": "right",
+    "weight": 0.6
+   },
+   {
+    "id": "state",
+    "label": "State",
+    "kind": "enum",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "last_reason",
+    "label": "Last reason",
+    "kind": "text",
+    "align": "left",
+    "weight": 3.0
+   }
+  ],
+  "rows": [
+   {
+    "repo": "claude-coordinator",
+    "issue": 748,
+    "state": "waiting",
+    "last_reason": ""
+   },
+   {
+    "repo": "claude-coordinator",
+    "issue": 750,
+    "state": "waiting",
+    "last_reason": "pre-req claude-coordinator#748 has not merged"
+   }
+  ],
+  "notes": [],
+  "totals": null
+ },
+ "queue-outcomes": {
+  "report_id": "queue-outcomes",
+  "generated_at": 1000004600.0,
+  "window": [
+   999914600.0,
+   1000004600.0
+  ],
+  "columns": [
+   "outcome",
+   "count",
+   "median_wait"
+  ],
+  "column_meta": [
+   {
+    "id": "outcome",
+    "label": "Outcome",
+    "kind": "enum",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "count",
+    "label": "Count",
+    "kind": "int",
+    "align": "right",
+    "weight": 1.0
+   },
+   {
+    "id": "median_wait",
+    "label": "Median wait",
+    "kind": "duration",
+    "align": "right",
+    "weight": 1.0
+   }
+  ],
+  "rows": [
+   {
+    "outcome": "merged",
+    "count": 14,
+    "median_wait": 3725
+   },
+   {
+    "outcome": "parked",
+    "count": 3,
+    "median_wait": 86400
+   },
+   {
+    "outcome": "blocked",
+    "count": 1,
+    "median_wait": 120
+   }
+  ],
+  "notes": [],
+  "totals": {
+   "count": 18
+  }
+ },
+ "usage": {
+  "report_id": "usage",
+  "generated_at": 1000004600.0,
+  "window": [
+   999914600.0,
+   1000004600.0
+  ],
+  "columns": [
+   "key",
+   "legs",
+   "cost_usd"
+  ],
+  "column_meta": [
+   {
+    "id": "key",
+    "label": "Key",
+    "kind": "text",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "legs",
+    "label": "Legs",
+    "kind": "int",
+    "align": "right",
+    "weight": 1.0
+   },
+   {
+    "id": "cost_usd",
+    "label": "Cost",
+    "kind": "money",
+    "align": "right",
+    "weight": 1.0
+   }
+  ],
+  "rows": [
+   {
+    "key": "claude-coordinator",
+    "legs": 41,
+    "cost_usd": 12.5
+   },
+   {
+    "key": "quadraui",
+    "legs": 58,
+    "cost_usd": 31.07
+   }
+  ],
+  "notes": [],
+  "totals": {
+   "cost_usd": 43.57
+  }
+ },
+ "trend": {
+  "report_id": "trend",
+  "generated_at": 1000004600.0,
+  "window": [
+   999914600.0,
+   1000004600.0
+  ],
+  "columns": [
+   "day",
+   "merged"
+  ],
+  "column_meta": [
+   {
+    "id": "day",
+    "label": "Day",
+    "kind": "text",
+    "align": "left",
+    "weight": 1.0
+   },
+   {
+    "id": "merged",
+    "label": "Merged",
+    "kind": "int",
+    "align": "right",
+    "weight": 1.0
+   }
+  ],
+  "rows": [],
+  "notes": [],
+  "totals": null
+ }
+}

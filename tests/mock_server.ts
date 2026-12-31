@@ -11,7 +11,28 @@ import { fileURLToPath } from "node:url";
 
 export type MockMode = "ok" | "slow" | "500" | "timeout" | "garbage";
 
-export const FIXTURE_PATH = join(dirname(fileURLToPath(import.meta.url)), "fixtures/board_sample.json");
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
+export const FIXTURE_PATH = join(FIXTURES, "board_sample.json");
+
+interface FixtureReport {
+  rows: Record<string, unknown>[];
+  [key: string]: unknown;
+}
+
+/** `GET /report` and `GET /report/{id}`: the catalogue, and a run that honours `repo` and rejects a bad `since` like the engine (400 + `{error}`). */
+function reportRoute(url: URL): { status: number; body: unknown } | undefined {
+  if (url.pathname === "/report") return { status: 200, body: JSON.parse(readFileSync(join(FIXTURES, "report_catalogue.json"), "utf8")) };
+  const m = /^\/report\/([^/]+)$/.exec(url.pathname);
+  if (m === null) return undefined;
+  const results = JSON.parse(readFileSync(join(FIXTURES, "report_results.json"), "utf8")) as Record<string, FixtureReport>;
+  const result = results[decodeURIComponent(m[1]!)];
+  if (result === undefined) return { status: 404, body: { error: `unknown report '${m[1]}'` } };
+  const since = url.searchParams.get("since");
+  if (since !== null && !/^(\d+[smhdw]|1h|24h|7d|30d)$/.test(since)) return { status: 400, body: { error: `invalid value for 'since': '${since}' — expected a duration like 24h` } };
+  const repo = url.searchParams.get("repo");
+  const rows = repo === null || repo === "" ? result.rows : result.rows.filter((r) => r.repo === repo);
+  return { status: 200, body: { ...result, rows } };
+}
 
 export interface MockServer {
   url: string;
@@ -40,6 +61,12 @@ export async function startMockServer(options: { port?: number; slowMs?: number;
     const record = (status: number): void => {
       requests.push({ path: req.url ?? "", ifNoneMatch: req.headers["if-none-match"], status });
     };
+    const report = reportRoute(new URL(req.url ?? "/", "http://localhost"));
+    if (report !== undefined) {
+      record(report.status);
+      res.writeHead(report.status, { "content-type": "application/json" }).end(JSON.stringify(report.body));
+      return;
+    }
     if (req.url !== "/board") {
       record(404);
       res.writeHead(404).end("not found");
