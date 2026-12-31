@@ -7,6 +7,7 @@ Pin: quadraui `b491f58d22e7d57ec5e1b906a0ee13bf06be8928`. Every item below has a
 - missing: a content-bearing overlay takes a wire `content` subtree only. `walk()` (id resolution, `extraCallbacks`, the callback registry) is private to `runtime.ts` and only runs on the tree `view()` returns, so `Button({onClick})` / `Form` field callbacks inside a dialog never register. Passing a Node throws `InvalidDescriptorError: Function cannot be represented as a descriptor value`. (Already noted in the `db_client_app.ts` header; recorded here because the whole slice depends on it.)
 - repro: `tests/gap_dialogs.test.ts` DLG-1
 - workaround: `src/regions/overlay_tree.ts` re-implements `walk` to build wire from Nodes, and `src/regions/dialogs.ts` routes `{Form: [id, ...]}` / `MessageDialogResolved` from `onEvent` by id.
+  - Retired: quiet hours and handoff now open through `App.showDialog` (field callbacks, `onClose(buttonId)`), so `overlay_tree.ts` is gone. The palette's popover still builds its own wire; `App.showPopover` (#3953) is available for it.
 - severity: major; kind: missing-feature
 
 ## DLG-2: layout_dialog focus order and initial focus

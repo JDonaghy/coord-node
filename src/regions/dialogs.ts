@@ -22,8 +22,8 @@ import { parseQuietHours, topModal, validateHandoff } from "../state/dialogs.ts"
 import type { ContextTarget, HandoffStage, Modal, ToastSeverity } from "../state/dialogs.ts";
 import type { RegionCtx } from "./context.ts";
 import { boardRowMenu, machineMenu } from "./dialogs_menus.ts";
-import { buildOverlay, dismissId, IDS, paletteRows } from "./dialogs_view.ts";
-import type { NativeKind, Overlay } from "./dialogs_view.ts";
+import { buildOverlay, dismissId, IDS, isLayoutDialog, layoutDialogContent, layoutDialogSpec, paletteRows } from "./dialogs_view.ts";
+import type { LayoutDialogHandlers, NativeKind, Overlay } from "./dialogs_view.ts";
 import { issuesByRepo } from "./sidebar.ts";
 
 export interface DialogsOptions {
@@ -157,6 +157,9 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
   };
 
   // --- overlay sync ------------------------------------------------------------
+  // `shown` is whatever this layer put on screen: a native overlay (`sig` = its descriptor) or a
+  // `showDialog` dialog (`sig` = its identity; its body re-walks `layoutDialogContent` every render,
+  // so a store change repaints it with no re-open).
   let shown: { kind: NativeKind; sig: string } | undefined;
   let lastViewport: { width: number; height: number } | undefined;
 
@@ -170,19 +173,55 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
     return lastViewport;
   };
 
+  const closeShown = (): void => {
+    if (shown === undefined) return;
+    if (shown.kind === "layout_dialog") ctx.app().closeDialog();
+    else ctx.app().actions.dismissOverlay(dismissId(shown.kind));
+    shown = undefined;
+  };
+
+  const patchModal = (kind: "quiet-hours" | "handoff", patch: Record<string, unknown>): void =>
+    store.dispatch({ type: "dialogs/patch", kind, patch } as never);
+
+  const layoutHandlers: LayoutDialogHandlers = {
+    quietWindowChanged: (value) => patchModal("quiet-hours", { buf: value, error: undefined }),
+    quietWindowSubmitted: () => resolveDialog(IDS.confirm, false), // Enter in the field submits, like coord-tui
+    findingsChanged: (value) => patchModal("handoff", { findings: value, error: undefined }),
+    rerunChanged: (value) => patchModal("handoff", { rerunReview: value }),
+  };
+
+  const openLayoutDialog = (kind: "quiet-hours" | "handoff", spec: ReturnType<typeof layoutDialogSpec>): void => {
+    ctx.app().showDialog(
+      {
+        initialState: () => ({}),
+        view: () => {
+          const top = topModal(state());
+          return top !== undefined && top.kind === kind && isLayoutDialog(top) ? layoutDialogContent(top, layoutHandlers) : null;
+        },
+      },
+      { title: spec.title, buttons: spec.buttons, width: spec.width, height: spec.height, onClose: (id) => resolveDialog(id) },
+    );
+  };
+
   const syncModal = (): void => {
     const top = topModal(state());
-    const actions = ctx.app().actions;
     if (top === undefined) {
-      if (shown !== undefined) actions.dismissOverlay(dismissId(shown.kind));
-      shown = undefined;
+      closeShown();
+      return;
+    }
+    if (isLayoutDialog(top)) {
+      const spec = layoutDialogSpec(top);
+      if (shown?.kind === "layout_dialog" && shown.sig === spec.key) return;
+      closeShown();
+      openLayoutDialog(top.kind, spec);
+      shown = { kind: "layout_dialog", sig: spec.key };
       return;
     }
     const overlay: Overlay = buildOverlay(top, { issues: store.getState().board.data?.issues ?? [], viewport: viewport() });
     const sig = JSON.stringify([overlay.kind, overlay.descriptor, overlay.anchor]);
     if (shown?.sig === sig) return;
-    if (shown !== undefined && shown.kind !== overlay.kind) actions.dismissOverlay(dismissId(shown.kind));
-    actions.showOverlay(overlay.kind, overlay.descriptor, overlay.anchor);
+    if (shown !== undefined && shown.kind !== overlay.kind) closeShown();
+    ctx.app().actions.showOverlay(overlay.kind, overlay.descriptor, overlay.anchor);
     shown = { kind: overlay.kind, sig };
   };
 
@@ -363,26 +402,15 @@ export function createDialogs(ctx: RegionCtx, options: DialogsOptions = {}): Dia
     }
   };
 
+  /** Field edits arrive through the dialog body's own callbacks; only focus movement is reported here. */
   const onFormEvent = (formId: string, ev: Record<string, { id?: string; value?: unknown }>): boolean => {
     const top = topModal(state());
     if (top === undefined) return false;
-    const changed = ev.TextInputChanged ?? ev.ToggleChanged;
-    const focused = (ev.FocusChanged as { id?: string } | undefined)?.id;
-    if (top.kind === "quiet-hours" && formId === IDS.quietForm) {
-      if (ev.TextInputChanged !== undefined) {
-        store.dispatch({ type: "dialogs/patch", kind: "quiet-hours", patch: { buf: String(ev.TextInputChanged.value ?? ""), error: undefined } });
-      } else if (ev.TextInputCommitted !== undefined) {
-        resolveDialog(IDS.confirm, false); // Enter in the field submits, like coord-tui
-      }
-      return true;
-    }
+    if (top.kind === "quiet-hours" && formId === IDS.quietForm) return true;
     if (top.kind === "handoff" && formId === IDS.handoffForm) {
+      const focused = (ev.FocusChanged as { id?: string } | undefined)?.id;
       if (focused === IDS.handoffFindings || focused === IDS.handoffRerun) {
         store.dispatch({ type: "dialogs/patch", kind: "handoff", patch: { focusField: focused === IDS.handoffRerun ? "rerun" : "findings" } });
-      } else if (changed?.id === IDS.handoffFindings) {
-        store.dispatch({ type: "dialogs/patch", kind: "handoff", patch: { findings: String(changed.value ?? ""), error: undefined } });
-      } else if (changed?.id === IDS.handoffRerun) {
-        store.dispatch({ type: "dialogs/patch", kind: "handoff", patch: { rerunReview: changed.value === true } });
       }
       return true;
     }

@@ -2,15 +2,16 @@
  * Pure builders: modal state -> the native overlay descriptor that paints it.
  * No store, no app handle, so every shape is unit-testable.
  *
- * quadraui-node has no Dialog/Palette/ContextMenu *nodes* (gap DLG-1/2): overlays are
- * opened with `showOverlay(kind, descriptor, anchor)`, and a content-bearing dialog's
- * subtree must be hand-built into wire shape (see overlay_tree.ts).
+ * quadraui-node has no Dialog/Palette/ContextMenu *nodes*: the native overlays are opened
+ * with `showOverlay(kind, descriptor, anchor)`. A dialog whose body is a Node tree (quiet
+ * hours, handoff findings) is opened with `App.showDialog` instead; `layoutDialogSpec` and
+ * `layoutDialogContent` build its chrome and its live body.
  */
 import { Column, Form, Text, TextAreaField, TextInputField, ToggleField } from "@quadraui/node/app";
+import type { Renderable } from "@quadraui/node/app";
 import type { StyledText } from "@quadraui/node/wire";
 import { finderMatches } from "../core/finder.ts";
 import type { BoardIssue } from "../core/types.ts";
-import { buildOverlayTree } from "./overlay_tree.ts";
 import type { MenuItemDef, Modal } from "../state/dialogs.ts";
 import { validateHandoff } from "../state/dialogs.ts";
 
@@ -84,6 +85,91 @@ export function paletteRows(m: Extract<Modal, { kind: "palette" }>, issues: read
   return PALETTE_COMMANDS.filter((c) => c.text.toLowerCase().includes(q)).map((c) => ({ ...c, positions: [] }));
 }
 
+export type LayoutModal = Extract<Modal, { kind: "quiet-hours" }> | (Extract<Modal, { kind: "handoff" }> & { requiresFindings: true });
+
+/** Whether `modal` opens through `App.showDialog` (a Node-tree body) rather than `showOverlay`. */
+export function isLayoutDialog(modal: Modal): modal is LayoutModal {
+  return modal.kind === "quiet-hours" || (modal.kind === "handoff" && modal.requiresFindings);
+}
+
+export interface LayoutDialogSpec {
+  /** Identity of the dialog: a change closes the open one and opens a new one. */
+  key: string;
+  title: string;
+  buttons: { id: string; label: string; is_default?: boolean; is_cancel?: boolean }[];
+  width: number;
+  height: number;
+}
+
+/** The dialog chrome for a layout-dialog modal. */
+export function layoutDialogSpec(modal: LayoutModal): LayoutDialogSpec {
+  if (modal.kind === "quiet-hours") {
+    return {
+      key: `quiet-hours:${modal.machine}`,
+      title: "Set quiet hours",
+      buttons: [
+        { id: IDS.cancel, label: "Cancel", is_cancel: true },
+        { id: IDS.clear, label: "Clear" },
+        { id: IDS.confirm, label: "Set", is_default: true },
+      ],
+      width: 56,
+      height: 6,
+    };
+  }
+  return {
+    key: `handoff:${modal.repo}#${modal.issue}:${modal.stage}`,
+    title: `${modal.stage === "fix" ? "Request changes" : `Start ${modal.stage}`}: ${modal.repo}#${modal.issue}`,
+    buttons: [
+      { id: IDS.cancel, label: "Cancel", is_cancel: true },
+      { id: IDS.confirm, label: `Send to ${modal.stage}`, is_default: true },
+    ],
+    width: 64,
+    height: 12,
+  };
+}
+
+/** What a layout dialog's fields report back to the store. */
+export interface LayoutDialogHandlers {
+  quietWindowChanged(value: string): void;
+  /** Enter inside the quiet-hours field. */
+  quietWindowSubmitted(): void;
+  findingsChanged(value: string): void;
+  rerunChanged(value: boolean): void;
+}
+
+/** The dialog body for the modal's current state. Called on every render, so it always reflects the store. */
+export function layoutDialogContent(modal: LayoutModal, on: LayoutDialogHandlers): Renderable {
+  if (modal.kind === "quiet-hours") {
+    const field = TextInputField("Window", modal.buf, {
+      id: IDS.quietWindow,
+      hint: "HH:MM-HH:MM [IANA zone]",
+      onChange: on.quietWindowChanged,
+      onSubmit: on.quietWindowSubmitted,
+      ...(modal.error !== undefined ? { validation: { Error: modal.error } } : {}),
+    });
+    return Column([
+      Text(`Quiet hours for ${modal.machine}`, { size: "content" }),
+      Form([field], { id: IDS.quietForm, focusedField: IDS.quietWindow, hasFocus: true, size: "content" }),
+    ]);
+  }
+  const err = modal.error ?? validateHandoff(modal);
+  return Column([
+    Text(`Describe what the ${modal.stage} stage must change in #${modal.issue}.`, { size: "content" }),
+    Form(
+      [
+        TextAreaField("Findings", modal.findings, {
+          id: IDS.handoffFindings,
+          visibleRows: 4,
+          onChange: on.findingsChanged,
+          ...(modal.error !== undefined && err !== undefined ? { validation: { Error: err } } : {}),
+        }),
+        ToggleField("Re-run review after", modal.rerunReview, { id: IDS.handoffRerun, onChange: on.rerunChanged }),
+      ],
+      { id: IDS.handoffForm, focusedField: modal.focusField === "rerun" ? IDS.handoffRerun : IDS.handoffFindings, hasFocus: true },
+    ),
+  ]);
+}
+
 export function buildOverlay(modal: Modal, env: ViewEnv): Overlay {
   switch (modal.kind) {
     case "confirm":
@@ -106,34 +192,8 @@ export function buildOverlay(modal: Modal, env: ViewEnv): Overlay {
         descriptor: { title: modal.title, body: modal.body, buttons: [{ id: IDS.ok, label: "OK", is_default: true, is_cancel: true }] },
         anchor: null,
       };
-    case "quiet-hours": {
-      const field = TextInputField("Window", modal.buf, {
-        id: IDS.quietWindow,
-        hint: "HH:MM-HH:MM [IANA zone]",
-        ...(modal.error !== undefined ? { validation: { Error: modal.error } } : {}),
-      });
-      const content = Column([
-        Text(`Quiet hours for ${modal.machine}`, { size: "content" }),
-        Form([field], { id: IDS.quietForm, focusedField: IDS.quietWindow, hasFocus: true, size: "content" }),
-      ]);
-      const { wire } = buildOverlayTree(content, "dlg:qh");
-      return {
-        kind: "layout_dialog",
-        descriptor: {
-          dialog: {
-            id: "dlg:quiet-hours",
-            title: "Set quiet hours",
-            buttons: [
-              { id: IDS.cancel, label: "Cancel", is_cancel: true },
-              { id: IDS.clear, label: "Clear" },
-              { id: IDS.confirm, label: "Set", is_default: true },
-            ],
-          },
-          content: wire,
-        },
-        anchor: { width: 56, height: 6 },
-      };
-    }
+    case "quiet-hours":
+      throw new Error("quiet-hours is a layout dialog: open it with layoutDialogSpec/layoutDialogContent");
     case "handoff": {
       const title = `${modal.stage === "fix" ? "Request changes" : `Start ${modal.stage}`}: ${modal.repo}#${modal.issue}`;
       if (!modal.requiresFindings) {
@@ -151,37 +211,7 @@ export function buildOverlay(modal: Modal, env: ViewEnv): Overlay {
           anchor: null,
         };
       }
-      const err = modal.error ?? validateHandoff(modal);
-      const content = Column([
-        Text(`Describe what the ${modal.stage} stage must change in #${modal.issue}.`, { size: "content" }),
-        Form(
-          [
-            TextAreaField("Findings", modal.findings, {
-              id: IDS.handoffFindings,
-              visibleRows: 4,
-              ...(modal.error !== undefined && err !== undefined ? { validation: { Error: err } } : {}),
-            }),
-            ToggleField("Re-run review after", modal.rerunReview, { id: IDS.handoffRerun }),
-          ],
-          { id: IDS.handoffForm, focusedField: modal.focusField === "rerun" ? IDS.handoffRerun : IDS.handoffFindings, hasFocus: true },
-        ),
-      ]);
-      const { wire } = buildOverlayTree(content, "dlg:handoff");
-      return {
-        kind: "layout_dialog",
-        descriptor: {
-          dialog: {
-            id: "dlg:handoff",
-            title,
-            buttons: [
-              { id: IDS.cancel, label: "Cancel", is_cancel: true },
-              { id: IDS.confirm, label: `Send to ${modal.stage}`, is_default: true },
-            ],
-          },
-          content: wire,
-        },
-        anchor: { width: 64, height: 12 },
-      };
+      throw new Error("a handoff with findings is a layout dialog: open it with layoutDialogSpec/layoutDialogContent");
     }
     case "palette": {
       const rows = paletteRows(modal, env.issues);
