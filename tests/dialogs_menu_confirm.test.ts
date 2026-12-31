@@ -110,3 +110,18 @@ test("Copy issue number puts the text on the clipboard", () => {
   h.clickText("Copy issue #748");
   assert.deepEqual(copied, ["#748"]);
 });
+
+test("right-clicking a row of the machines table opens the machine menu, and Set quiet hours opens its dialog", () => {
+  const { h, coord } = bootDialogs();
+  coord.store.dispatch({ type: "shell/panel", panel: "panel:machines" });
+  h.step();
+  const name = coord.store.getState().board.data?.machines[0]?.name;
+  assert.ok(name !== undefined, "the fixture has a machine");
+  rightClickText(h, name);
+  h.assertText(`Pause ${name}`, "Set quiet hours...", "Copy machine name");
+  const top = coord.store.getState().dialogs.modals[0];
+  assert.equal(top?.kind, "context-menu");
+  h.clickText("Set quiet hours...");
+  h.step();
+  h.assertText("Set quiet hours", `Quiet hours for ${name}`);
+});

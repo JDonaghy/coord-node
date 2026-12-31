@@ -93,6 +93,12 @@ export function machinesView(ctx: RegionCtx): Renderable {
       // GAP LV-4: `size: "content"` measures one row short (the last data row is clipped), so size it explicitly: header + rows.
       size: (machines.length + 1) * ROW_PX,
       onSelect: (row: number) => ctx.store.dispatch({ type: "machines/select", name: machines[row]?.name }),
+      onContextMenu: (row: number, position: { x: number; y: number }) => {
+        const name = machines[row]?.name;
+        if (name === undefined) return;
+        ctx.store.dispatch({ type: "machines/select", name });
+        ctx.dialogs().openContextMenu({ kind: "machine", name }, position);
+      },
     },
   );
   return Column([table, ...metricCharts(ctx, machines[selected]?.name ?? "")]);

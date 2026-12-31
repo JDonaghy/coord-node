@@ -57,6 +57,7 @@ export function shellConfig(title: string): ShellConfigDescriptor {
 export function createApp(options: CreateAppOptions = {}): CoordApp {
   const store = options.store ?? createAppStore();
   let appRef: App | undefined;
+  let dialogsRef: Dialogs | undefined;
   const ctx: RegionCtx = {
     store,
     commands: options.commands ?? new MockCommandHost(),
@@ -64,6 +65,10 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
     app: () => {
       if (appRef === undefined) throw new Error("app not constructed yet");
       return appRef;
+    },
+    dialogs: () => {
+      if (dialogsRef === undefined) throw new Error("dialogs not constructed yet");
+      return dialogsRef;
     },
   };
 
@@ -76,6 +81,7 @@ export function createApp(options: CreateAppOptions = {}): CoordApp {
   };
   const view = () => mainView(ctx);
   const dialogs = createDialogs(ctx, options.dialogs);
+  dialogsRef = dialogs;
   // ---------------------------------------------------------------------------
 
   // Each region installs its own handler (quadraui#3707: `setOnEvent` is additive, run in registration
