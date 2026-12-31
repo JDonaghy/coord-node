@@ -82,13 +82,13 @@ test("PG-6 a TreeTable node with children but no has_children still shows them",
   assert.ok(h.contains("child-a"), h.screen());
 });
 
-test("PG-7a harness: a TreeTable's rows are inspectable", { todo: "Widget.rows reads descriptor.rows ?? items; tree_table_controller has nested `nodes`" }, () => {
+test("PG-7a harness: a TreeTable's rows are inspectable", () => {
   const nodes = [{ id: "s", has_children: true, cells: [T("Section")], children: [{ id: "a", cells: [T("child-a")] }] }];
   const h = harness(mk(30, 6, () => TreeTable(ONE_COL, nodes as never, { id: "tt", expanded: ["s"] })));
   assert.ok(h.find({ id: "tt" }).rowTexts.some((t) => t.includes("child-a")));
 });
 
-test("PG-7b harness: selectedRow of a windowed Table resolves the absolute selection against the loaded slice", { todo: "selectedRow indexes rows[selected_idx] with an absolute index into a slice" }, () => {
+test("PG-7b harness: selectedRow of a windowed Table resolves the absolute selection against the loaded slice", () => {
   const slice = Array.from({ length: 50 }, (_, i) => ({ cells: [T(`r${100 + i}`)] }));
   const h = harness(mk(20, 8, () => Table(ONE_COL, slice, { id: "t", selected: 105, window: { start: 100, total: 1000 } })));
   assert.equal(h.find({ id: "t" }).selectedRow?.text, "r105");
@@ -102,7 +102,11 @@ test("PG-8 a focused, un-bordered Table does not paint its focus ring over its o
   assert.ok(h.screenLines()[0]!.startsWith("Name") && h.screenLines()[0]!.includes("Val  "), h.screenLines()[0]);
 });
 
-test("PG-9 harness exposes per-cell style (fg/bg/bold) so selection highlight and status colour are testable", { todo: "screen()/screenLines() are plain text only; the name cellStyleAt is illustrative" }, () => {
+test("PG-9 harness exposes per-cell style (fg/bg/bold) so selection highlight and status colour are testable", () => {
   const h = harness(mk(20, 3, () => Text("styled")));
-  assert.equal(typeof (h as unknown as { cellStyleAt?: unknown }).cellStyleAt, "function");
+  const paint = h.styleOf("styled");
+  assert.ok(paint !== null, "styleOf finds the painted text");
+  assert.equal(paint.fg.length, 3);
+  assert.equal(paint.bg.length, 3);
+  assert.equal(typeof paint.bold, "boolean");
 });

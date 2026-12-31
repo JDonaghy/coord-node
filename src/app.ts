@@ -5,6 +5,7 @@
  */
 import { ShellApp } from "@quadraui/node/app";
 import type { App } from "@quadraui/node/app";
+import type { ShellConfigDescriptor } from "@quadraui/node/wire";
 import { keyName, progress } from "@quadraui/node/app/runtime";
 import { MemoryStorage, MockCommandHost } from "./core/ports.ts";
 import type { CommandHost, Storage } from "./core/ports.ts";
@@ -39,7 +40,7 @@ export interface CoordApp {
 }
 
 /** The shell config (snake_case wire keys). */
-export function shellConfig(title: string): Record<string, unknown> {
+export function shellConfig(title: string): ShellConfigDescriptor {
   return {
     // false: with has_title_bar the configured `title` is not painted (docs/parity/slice-foundation-gaps.md QG-3).
     has_title_bar: false,

@@ -61,7 +61,7 @@ test("WS-4: an overflowing tab strip shows scroll arrows or exposes its scroll o
   assert.ok(hasArrow, `no ‹ and no scrollOffset (state: ${JSON.stringify(h.state("bar"))})`);
 });
 
-test("WS-5: the test harness reports a raw tab_bar's tab titles", { todo: "WS-5" }, () => {
+test("WS-5: the test harness reports a raw tab_bar's tab titles", () => {
   const h = harness(new App(40, 4, { view: () => Column([rawTabBar("bar", ["aa", "bb"], (i) => i === 0), Text("BODY")]) }));
   assert.deepEqual(h.find({ id: "bar" }).tabs.map((t) => t.title), ["aa", "bb"]);
 });

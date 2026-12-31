@@ -25,7 +25,7 @@ test("QG-3 shell config `title` is painted when has_title_bar is set", () => {
   harness(app).assertText("coord-node-title");
 });
 
-test("QG-4 activity-bar items are addressable through the harness", { todo: "chrome is not in the widget tree" }, () => {
+test("QG-4 activity-bar items are addressable through the harness", () => {
   const { h } = boot({ width: 80, height: 10 });
   assert.equal(h.findAll({ id: "panel:pipeline" }).length, 1);
 });
