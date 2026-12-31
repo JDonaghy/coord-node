@@ -36,11 +36,25 @@ test("DLG-1: App.showDialog opens a layout_dialog from the same Node tree view()
   assert.equal(clicked, true);
 });
 
-test("DLG-1b: a popover's content accepts the same Node tree view() does", { todo: "no Popover node; showOverlay('popover') content must be hand-built wire (a Node throws InvalidDescriptorError: Function cannot be represented as a descriptor)" }, () => {
+test("DLG-1b: App.showPopover floats a Node tree with no dialog chrome, callbacks included (fixed on develop, #3953)", () => {
   const { app, h } = plainApp();
-  app.actions.showOverlay("popover", { float: { id: "p", focusable: true, border: false, anchor: { margin: 0, preferred: "Bottom", rect: { x: 5, y: 2, width: 40, height: 1 } } }, content: Column([Text("POPOVER-NODE-BODY")]) as never }, { width: 20, height: 3 });
+  let clicked = false;
+  let closed = 0;
+  app.showPopover(Column([Text("POPOVER-NODE-BODY"), Button("Go", { id: "pgo", onClick: () => (clicked = true) })]), {
+    anchor: { margin: 0, preferred: "Bottom", rect: { x: 5, y: 2, width: 40, height: 1 } },
+    width: 30,
+    height: 4,
+    onClose: () => {
+      closed += 1;
+    },
+  });
   h.step();
   assert.ok(h.contains("POPOVER-NODE-BODY"));
+  h.clickText("Go");
+  assert.equal(clicked, true);
+  h.press("Escape");
+  assert.equal(h.contains("POPOVER-NODE-BODY"), false);
+  assert.equal(closed, 1);
 });
 
 // DLG-2 -----------------------------------------------------------------------------------
